@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* arcade bridge v2 */(function(){var P=null;try{if(window.parent!==window&&window.parent.__arcade)P=window.parent}catch(e){P=null}
+if(!P)return;var CFG={"spots": [{"sel": ".row2", "cls": "pill sm", "text": "Lobby"}, {"sel": "#start .card", "cls": "big arcade-cl"}, {"sel": "#end .card", "cls": "big arcade-cl"}], "css": ".arcade-cl{display:block;margin:14px auto 0;opacity:.85}"};
+window.__inArcade=true;
+var fakeLock=null;
+try{Object.defineProperty(Document.prototype,'pointerLockElement',{configurable:true,get:function(){return fakeLock&&fakeLock.isConnected?fakeLock:null}})}catch(e){}
+Element.prototype.requestPointerLock=function(){try{return P.__arcade.lockFor(this,window)}catch(e){return Promise.reject(e)}};
+Document.prototype.exitPointerLock=function(){try{P.__arcade.unlock()}catch(e){}};
+window.__arcadeLock=function(el,err){fakeLock=el||null;document.dispatchEvent(new Event(err?'pointerlockerror':'pointerlockchange'))};
+try{if((window.devicePixelRatio||1)>1.25)Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1.25},configurable:true})}catch(e){}
+var live=false,held=[],_raf=window.requestAnimationFrame.bind(window),_caf=window.cancelAnimationFrame.bind(window),hid=-1;
+window.requestAnimationFrame=function(cb){if(live)return _raf(cb);held.push(cb);return hid--};
+window.cancelAnimationFrame=function(id){if(typeof id==='number'&&id<0)return;return _caf(id)};
+var _focus=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){if(live)return _focus.apply(this,arguments)};
+var ACs=[];try{var AC0=window.AudioContext||window.webkitAudioContext;if(AC0){var W=class extends AC0{constructor(){super(...arguments);ACs.push(this)}};window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W}}catch(e){}
+function resumeAll(){ACs.forEach(function(c){try{if(c.state==='suspended')c.resume().catch(function(){})}catch(e){}})}
+addEventListener('pointerdown',resumeAll,true);addEventListener('keydown',resumeAll,true);
+function exit(){try{P.__arcade.exit()}catch(e){}}
+addEventListener('keydown',function(e){var t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+if((e.key==='`'&&!typing)||(e.key==='Escape'&&e.shiftKey)){e.preventDefault();e.stopImmediatePropagation();exit()}},true);
+function mk(sp){var b=document.createElement('button');b.type='button';b.className=(sp.cls||'')+' arcade-lobby';b.textContent=sp.text||'Back to the lobby';b.title='Back to the arcade lobby ( ` key )';
+['pointerdown','mousedown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation()})});
+b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();exit()});return b}
+var placing=false;function place(){if(placing)return;placing=true;try{CFG.spots.forEach(function(sp,i){var els=document.querySelectorAll(sp.sel);for(var k=0;k<els.length;k++){var el=els[k],key='__arcadeBtn'+i;
+if(el[key]&&el[key].isConnected)continue;var b=mk(sp);el[key]=b;if(sp.mode==='after')el.insertAdjacentElement('afterend',b);else el.appendChild(b)}})}catch(e){}placing=false}
+function init(){if(CFG.css){var s=document.createElement('style');s.textContent=CFG.css;document.head.appendChild(s)}place();
+var q=false;new MutationObserver(function(){if(q)return;q=true;Promise.resolve().then(function(){q=false;place()})}).observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+function vis(b){return b&&!b.disabled&&b.offsetParent!==null}
+function clickWhenReady(sel){var n=0;(function t(){var b=document.querySelector(sel);if(vis(b)){try{b.click()}catch(e){}return}if(++n<80)setTimeout(t,100)})()}
+window.__arcadeLive=function(sel,gesture){if(!live){live=true;HTMLElement.prototype.focus=_focus;window.requestAnimationFrame=_raf;window.cancelAnimationFrame=_caf;held.splice(0).forEach(function(cb){_raf(cb)})}
+try{dispatchEvent(new Event('resize'))}catch(e){}
+if(!sel)return;if(!gesture){clickWhenReady(sel);return}
+function go(e){if(gesture==='keys'&&e.type==='pointerdown')return;if(e.type==='keydown'&&/^(Escape|Tab|Shift|Control|Alt|Meta|`)$/.test(e.key))return;var t=e.target;
+if(e.type==='pointerdown'&&t&&t.closest&&t.closest('button,input,label,select,textarea,a,[role=radio]'))return;
+removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);var b=document.querySelector(sel);if(vis(b)){try{b.click()}catch(err){}}}
+addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)};
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../../favicon.svg">
+<title>Clase de español</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#d9e8ec; --panel:rgba(255,255,255,.92); --ink:#1f2a30; --muted:#56656d; --accent:#c8412d; --line:rgba(31,42,48,.12);
+  --paper:#fbf7ea; --rule:#b9cde6; --margin:#e6a1a1; --good:#2a8a4a; --bad:#c8412d;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#1b2530; --panel:rgba(24,32,40,.92); --ink:#eef2f4; --muted:#a3b1b9; --accent:#ff7a5c; --line:rgba(255,255,255,.14); }
+}
+:root[data-theme="dark"]{ --bg:#1b2530; --panel:rgba(24,32,40,.92); --ink:#eef2f4; --muted:#a3b1b9; --accent:#ff7a5c; --line:rgba(255,255,255,.14); }
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+.top{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+.chip h1{margin:0;font-family:Caveat,"Comic Sans MS",cursive;font-size:28px;line-height:1;font-weight:700}
+.chip p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.score{font-size:14px;font-weight:600;text-align:right}
+.score b{font-size:22px}
+
+/* the notebook on your desk */
+.book{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) rotate(-1.2deg);
+  width:min(540px,calc(100% - 24px));background:var(--paper);color:#1f2a30;border-radius:6px 10px 10px 6px;
+  box-shadow:0 10px 24px rgba(0,0,0,.28),inset 6px 0 0 #d9cfae;
+  background-image:linear-gradient(90deg,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);
+  padding:12px 16px 14px 60px}
+.book .ask{font-size:13px;color:#56656d;min-height:18px}
+.book .q{font-family:Caveat,cursive;font-size:30px;font-weight:700;line-height:34px;margin:0}
+.row{display:flex;gap:10px;align-items:center;margin-top:2px}
+.book input{flex:1;min-width:0;font:700 30px/34px Caveat,cursive;color:#1b3a8a;background:transparent;border:0;border-bottom:2px dashed #8aa;padding:0 2px;outline:none}
+.book input:focus{border-bottom-color:#1b3a8a}
+.book input:disabled{opacity:.45}
+.book button{font:600 15px Lexend,system-ui,sans-serif;color:#fff;background:#1f2a30;border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.book button:disabled{opacity:.35;cursor:default}
+.book button:focus-visible,.book input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.fb{font-size:14px;min-height:20px;margin-top:6px;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+
+.sr{position:absolute;left:-9999px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.score small{display:block;font-size:12px;font-weight:600;color:var(--accent)}
+.pill{pointer-events:auto;font:600 14px Lexend,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.pill:disabled{opacity:.5;cursor:default}
+.pill:focus-visible,.big:focus-visible,.hear:focus-visible,.choices button:focus-visible,.keys button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pad{position:fixed;right:16px;bottom:calc(250px + env(safe-area-inset-bottom,0px));display:none;grid-template:"x u y" 52px "l d r" 52px / 52px 52px 52px;gap:6px;touch-action:none}
+.pad.on{display:grid}
+.pad button{font-size:18px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.acts{position:fixed;left:16px;bottom:calc(250px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:8px}
+.acts.on{display:flex}
+.cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:none;opacity:.8}
+.cross.hot{width:14px;height:14px;margin:-7px 0 0 -7px;background:#ffd24d}
+.prompt{position:fixed;left:50%;top:calc(50% + 18px);transform:translateX(-50%);font-size:13px;font-weight:600;color:#fff;background:rgba(20,28,34,.75);border-radius:8px;padding:4px 10px;pointer-events:none;white-space:nowrap}
+.prompt:empty{display:none}
+.book.away{opacity:.55}
+.book .unit{font-size:11px;font-weight:600;color:#c8412d}
+.pron{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#6b7a80;margin:6px 0 0;font-style:italic}
+.pron[hidden],.row[hidden],.keys[hidden]{display:none}
+.book .hear{white-space:nowrap;flex:none;font:600 10.5px Lexend,system-ui,sans-serif;font-style:normal;border:1px solid #9aa6ab;color:#56656d;background:transparent;border-radius:999px;padding:2px 8px;cursor:pointer}
+.keys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.book .keys button{font:600 15px Lexend,system-ui,sans-serif;min-width:30px;padding:3px 6px;border:1px solid #c9bfa0;background:#fff;color:#1f2a30;border-radius:6px;cursor:pointer}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.choices:empty{display:none}
+.book .choices button{font:700 24px Caveat,cursive;padding:4px 16px;border:2px solid #1f2a30;background:#fff;color:#1f2a30;border-radius:10px;cursor:pointer}
+.book .choices button:disabled{opacity:.4;cursor:default}
+.flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(200,65,45,0);transition:box-shadow .25s}
+.flash.on{box-shadow:inset 0 0 120px 30px rgba(200,65,45,.45)}
+.fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}
+.fade.on{opacity:1}
+.over{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,20,.55);padding:20px}
+.over[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px 26px;max-width:480px}
+.card h2{margin:0 0 8px;font:700 44px/1 Caveat,cursive}
+.card p{margin:0 0 10px;line-height:1.5}
+.card .small{font-size:13px;color:var(--muted)}
+.tog{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 16px}
+.big{font:600 16px Lexend,system-ui,sans-serif;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+.book .tools{display:flex;gap:8px;margin-top:8px}
+.book .tools[hidden],.book .more[hidden]{display:none}
+.book .tool{font:600 12px Lexend,system-ui,sans-serif;color:#1f2a30;background:transparent;border:1px solid #9aa6ab;border-radius:999px;padding:5px 12px;cursor:pointer}
+.book .tool:disabled{opacity:.4;cursor:default}
+.book .tool:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.book .more{margin-top:8px;padding:8px 10px;background:#fff;border-left:3px solid #1b3a8a;border-radius:4px;font-size:13.5px;line-height:1.5;color:#1f2a30;max-height:30vh;overflow:auto}
+.book .more b{color:#1b3a8a}
+.meter{display:flex;gap:2px;margin:6px 0 2px;justify-content:flex-end}
+.meter i{width:10px;height:8px;border-radius:2px;background:var(--line);transition:background .3s}
+.meter i.on{background:var(--c)}
+.score small.ok{color:var(--good)}
+.loot{display:flex;gap:8px;justify-content:flex-end;font-size:13px;margin-top:3px}
+.loot span:empty{display:none}
+#stars{color:#c99400;font-weight:700}
+.row2{display:flex;gap:6px}
+.pill.sm{font-size:12px;padding:7px 12px}
+.book .fold{position:absolute;right:10px;top:8px;font:600 11px Lexend,system-ui,sans-serif;background:transparent;color:#56656d;border:1px solid #c9bfa0;border-radius:999px;padding:2px 9px;cursor:pointer}
+.book{padding-top:14px}
+.book.mini .body,.book.mini .ask{display:none}
+.book.mini .q{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:60px}
+.book .mic{font:600 13px Lexend,system-ui,sans-serif;background:#fff;color:#1b3a8a;border:1px solid #1b3a8a;border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.book .mic.rec{background:#c8412d;color:#fff;border-color:#c8412d}
+.book .mic[hidden]{display:none}
+.book .next{margin-top:8px;font:600 14px Lexend,system-ui,sans-serif;color:#fff;background:#1b3a8a;border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+.book .next[hidden],.taskbox[hidden]{display:none}
+.taskbox{margin-top:6px;font-size:13px;color:#1b3a8a;font-weight:600}
+.toast{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-8px);background:#1f2a30;color:#fff;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toggles{display:flex;gap:16px;flex-wrap:wrap}
+.lessons{display:grid;gap:10px;margin-top:4px}
+.lesson{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.lesson:hover,.lesson:focus-visible{border-color:var(--accent);outline:none}
+.lesson b{display:block;font-size:16px}
+.lesson span{font-size:13px;color:var(--muted)}
+.lesson em{float:right;font-style:normal;font-size:13px;color:#c99400;font-weight:700}
+.card.wide{max-width:560px}
+.rep{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+.rep th,.rep td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.rep td:last-child,.rep th:last-child{text-align:right}
+.rep .bar{display:inline-block;height:6px;border-radius:3px;background:var(--good);vertical-align:middle;margin-left:6px}
+@media (max-width:520px){.book .q{font-size:25px}.book input{font-size:26px}.chip h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.book{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="flash" id="flash"></div>
+<div class="cross" id="cross"></div>
+<div class="prompt" id="prompt"></div>
+<div class="top" id="hud">
+  <div class="chip"><h1>Clase de español</h1><p id="hint">You're Leo, second row. Drag to look around.</p></div>
+  <div class="side">
+    <div class="chip score" aria-live="polite">
+      <div><b id="score">0</b> / <span id="total">0</span> correct</div>
+      <div class="meter" id="meter" role="meter" aria-label="Tellings-off" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+      <small id="told">Behaviour: good</small>
+      <div class="loot"><span id="stars" title="Stars">★ 0</span><span id="streak" title="Streak"></span><span id="passes" title="Helper passes"></span></div>
+    </div>
+    <button class="pill" id="stand" type="button">Stand up (E)</button>
+    <div class="row2"><button class="pill sm" id="voice" type="button" aria-pressed="false">Voice off</button><button class="pill sm" id="sound" type="button" aria-pressed="true">Sound on</button></div>
+  </div>
+</div>
+<div class="acts" id="acts"><button class="pill" id="grab" type="button">Pick up</button><button class="pill" id="put" type="button">Put down</button><button class="pill" id="throw" type="button">Throw</button></div>
+<div class="pad" id="pad" aria-hidden="true">
+  <button data-k="KeyW" style="grid-area:u">▲</button><button data-k="KeyA" style="grid-area:l">◀</button>
+  <button data-k="KeyS" style="grid-area:d">▼</button><button data-k="KeyD" style="grid-area:r">▶</button>
+</div>
+<div class="book" id="book" role="region" aria-label="Your notebook">
+  <button type="button" class="fold" id="fold" aria-expanded="true" title="Fold notebook (N)">Fold</button>
+  <div class="unit" id="unit"></div>
+  <div class="ask" id="ask">Listen to Profesora García…</div>
+  <p class="q" id="q">&nbsp;</p>
+  <div class="body" id="bookBody">
+  <form class="row" id="form" autocomplete="off">
+    <label for="ans" class="sr">Your answer</label>
+    <input id="ans" placeholder="Write your answer…" disabled spellcheck="false" autocapitalize="off">
+    <button type="button" class="mic" id="mic" title="Speak your answer" hidden>🎤 Speak</button>
+    <button id="send" type="submit" disabled>Answer</button>
+  </form>
+  <div class="keys" id="keysRow"></div>
+  <div class="choices" id="choices"></div>
+  <div class="taskbox" id="taskbox" hidden></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="more" id="more" hidden></div>
+  <button type="button" class="next" id="next" hidden>Continue ▸</button>
+  <div class="pron" id="pronRow" hidden><span id="pron"></span><button type="button" class="hear" id="hear">Hear it</button></div>
+  <div class="tools" id="tools" hidden>
+    <button type="button" class="tool" id="explain" aria-expanded="false">Explain more</button>
+    <button type="button" class="tool" id="skip">Skip question</button>
+  </div>
+  </div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="fade" id="fade"></div>
+<div class="over" id="start">
+  <div class="card">
+    <h2>Clase de español</h2>
+    <p>You're Leo, second row. Answer Profesora García in your notebook, follow her instructions around the room, and try to stay out of trouble. English appears after 20 seconds; Explain more and Skip are there if you're stuck.</p>
+    <p class="small">E stand up or sit down. WASD walk, mouse look. Click or F picks up; F puts down; Q throws. She only notices what she can see, but classmates may tell on you. More than 10 tellings-off and the headteacher comes after you. Right answers earn one back; streaks earn stars and helper passes.</p>
+    <div class="toggles"><label class="tog"><input type="checkbox" id="voiceStart" checked> Spanish voice</label><label class="tog"><input type="checkbox" id="soundStart" checked> Sound effects</label></div>
+    <div class="lessons" id="lessons"></div>
+  </div>
+</div>
+<div class="over" id="end" hidden>
+  <div class="card wide"><h2 id="endT"></h2><p id="endP"></p><div id="report"></div><p class="small" id="endS"></p><button class="big" id="again" type="button">Back to lessons</button></div>
+</div>
+
+<script src="../../demos/vendor/three.min.js"></script>
+<script>
+(function(){
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.getElementById('stage');
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(dark ? 0x1b2530 : 0xd9e8ec);
+const camera = new THREE.PerspectiveCamera(70,1,.05,100);
+camera.rotation.order = 'YXZ';
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a6a4a,.7));
+const sun = new THREE.DirectionalLight(0xfff1dc,.75);
+sun.position.set(-10,11,3); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});
+sun.shadow.bias = -.0005;
+scene.add(sun); scene.add(sun.target); sun.target.position.set(0,0,-1);
+
+// helpers
+const mats = {};
+const mat = c => mats[c] || (mats[c] = new THREE.MeshLambertMaterial({color:c}));
+function box(w,h,d,c,x,y,z,p){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), typeof c==='string'?mat(c):c);
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true;
+  (p||scene).add(m); return m;
+}
+function canvasTex(w,h,draw){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return {t,c};
+}
+
+// room: 16 wide (x), 14 deep (z), 5 tall
+const W=16, D=14, H=5;
+const floorTex = canvasTex(512,512,(g,w,h)=>{
+  const tones=['#b98a58','#a97a4b','#c29463','#b08050'];
+  for(let i=0;i<8;i++){ g.fillStyle=tones[i%4]; g.fillRect(0,i*64,w,64); g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(0,i*64,w,3); g.fillRect(((i*173)%w),i*64,3,64);}
+}).t;
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4,4);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W,D), new THREE.MeshLambertMaterial({map:floorTex}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+function wall(w,h,x,z,ry,c){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat(c));
+  m.position.set(x,h/2,z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m);
+  box(w,.35,.06, '#6d4c33', x+Math.sin(ry)*.03, .17, z+Math.cos(ry)*.03).rotation.y = ry; // skirting
+}
+wall(W,H,0,-D/2,0,'#e8d7b5');
+wall(W,H,0, D/2,Math.PI,'#e8d7b5');
+wall(D,H,-W/2,0,Math.PI/2,'#9cc3b8');
+wall(D,H, W/2,0,-Math.PI/2,'#9cc3b8');
+
+// chalkboard
+box(7.4,2.9,.1,'#7a5234',0,2.6,-6.96);
+const board = canvasTex(1400,520,()=>{}); // drawn once fonts load
+const boardMesh = new THREE.Mesh(new THREE.PlaneGeometry(7,2.6), new THREE.MeshLambertMaterial({map:board.t}));
+boardMesh.position.set(0,2.6,-6.9); scene.add(boardMesh);
+box(7.2,.08,.25,'#7a5234',0,1.16,-6.82);
+box(.3,.1,.14,'#3a3a3a',2.4,1.25,-6.8);
+
+function drawBoard(){
+  const g = board.c.getContext('2d'), w=1400, h=520;
+  g.fillStyle='#2f4b3d'; g.fillRect(0,0,w,h);
+  for(let i=0;i<30;i++){ g.fillStyle='rgba(255,255,255,.025)'; g.beginPath(); g.ellipse(Math.random()*w,Math.random()*h,120+Math.random()*160,30+Math.random()*50,Math.random(),0,7); g.fill(); }
+  const chalk='rgba(242,240,228,.93)';
+  g.fillStyle=chalk; g.textBaseline='alphabetic';
+  g.font='600 40px Caveat, cursive'; g.textAlign='left'; g.fillText('jueves, 24 de septiembre',50,70);
+  g.font='600 100px Caveat, cursive'; g.textAlign='center'; g.fillText('Los colores',w/2,150);
+  g.strokeStyle=chalk; g.lineWidth=5; g.beginPath(); g.moveTo(w/2-230,170); g.quadraticCurveTo(w/2,182,w/2+230,166); g.stroke();
+  const words=[['rojo','#ff7b7b'],['azul','#79c0ff'],['verde','#86e39a'],['amarillo','#ffe36e'],['naranja','#ffb162'],['morado','#cfa4ff']];
+  g.font='600 78px Caveat, cursive';
+  words.forEach(([t,c],i)=>{
+    const col=i%3, row=Math.floor(i/3), x=260+col*440, y=285+row*105;
+    g.fillStyle=c; g.fillRect(x-150,y-42,46,46);
+    g.textAlign='left'; g.fillText(t,x-85,y);
+  });
+  g.fillStyle=chalk; g.font='600 54px Caveat, cursive'; g.textAlign='center';
+  g.fillText('¿De qué color es...?',w/2,490);
+  board.t.needsUpdate = true;
+}
+
+// papel picado bunting across the front wall
+const picado=['#e84a5f','#ffb400','#2a9d8f','#7b5fd6','#f07c24','#3a86ff'];
+for(let x=-6.8,i=0;x<=6.8;x+=.55,i++){
+  const y = 4.6 - .35*(1-(x/7)**2);
+  const f = box(.42,.5,.02,picado[i%picado.length],x,y-.25,-6.93); f.castShadow=false;
+}
+
+// windows on the left wall
+const glass = new THREE.MeshBasicMaterial({color: dark ? 0x9fb8d8 : 0xcfeaff});
+[-3.6,0,3.6].forEach(z=>{
+  box(.06,1.9,2.2,glass,-7.97,2.5,z).castShadow=false;
+  box(.14,.12,2.4,'#f4f4f0',-7.93,1.5,z); box(.14,.12,2.4,'#f4f4f0',-7.93,3.5,z);
+  box(.14,2.1,.12,'#f4f4f0',-7.93,2.5,z-1.14); box(.14,2.1,.12,'#f4f4f0',-7.93,2.5,z+1.14);
+  box(.14,2.1,.08,'#f4f4f0',-7.93,2.5,z); box(.4,.08,2.4,'#e6e2d6',-7.8,1.42,z);
+});
+
+// right wall: clock and a vocab poster
+const clock = new THREE.Group(); clock.position.set(7.94,3.7,-3.5); scene.add(clock);
+box(.06,.8,.8,'#2b2b2b',0,0,0,clock); box(.08,.68,.68,'#ffffff',-.02,0,0,clock);
+const hourHand = new THREE.Group(), minHand = new THREE.Group(); clock.add(hourHand, minHand);
+hourHand.position.x = minHand.position.x = -.07;
+box(.02,.2,.04,'#222',0,.1,0,hourHand); box(.02,.28,.03,'#c8412d',0,.14,0,minHand);
+
+const poster = canvasTex(600,800,(g,w,h)=>{
+  g.fillStyle='#fff6d8'; g.fillRect(0,0,w,h);
+  g.fillStyle='#e84a5f'; g.fillRect(0,0,w,130);
+  g.fillStyle='#fff'; g.font='600 72px Caveat, cursive'; g.textAlign='center'; g.fillText('Los días',w/2,95);
+  const d=[['lunes','Monday'],['martes','Tuesday'],['miércoles','Wednesday'],['jueves','Thursday'],['viernes','Friday'],['sábado','Saturday'],['domingo','Sunday']];
+  d.forEach(([es,en],i)=>{ g.fillStyle='#1f2a30'; g.font='600 50px Caveat, cursive'; g.textAlign='left'; g.fillText(es,50,210+i*85); g.fillStyle='#6b7a80'; g.font='30px Lexend, sans-serif'; g.textAlign='right'; g.fillText(en,w-50,208+i*85); });
+});
+const posterMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5,2), new THREE.MeshLambertMaterial({map:poster.t}));
+posterMesh.position.set(7.95,2.6,1); posterMesh.rotation.y = -Math.PI/2; scene.add(posterMesh);
+
+// back wall bookshelf
+const shelf = new THREE.Group(); shelf.position.set(-4,0,6.6); scene.add(shelf);
+box(3,2.2,.6,'#7a5234',0,1.1,0,shelf);
+const bookCols=['#e84a5f','#2a9d8f','#ffb400','#3a86ff','#7b5fd6','#f07c24','#264653'];
+for(let r=0;r<3;r++){ box(2.8,.06,.5,'#5d3d26',0,.35+r*.68,-.05,shelf);
+  let x=-1.3; while(x<1.25){ const bw=.12+Math.random()*.1, bh=.4+Math.random()*.18; box(bw,bh,.36,bookCols[Math.floor(Math.random()*7)],x+bw/2,.38+r*.68+bh/2,-.05,shelf); x+=bw+.02; } }
+
+// plant in the front corner
+box(.6,.6,.6,'#c8643c',-7.2,.3,-6.2);
+[[0,1,0],[.2,1.3,.1],[-.2,1.25,-.1],[.05,1.6,-.05],[-.1,1.45,.2]].forEach(([x,y,z],i)=>box(.4,.4,.4,i%2?'#3f8f4f':'#4fa65c',-7.2+x,y-.2,-6.2+z));
+
+// teacher desk
+const tdesk = new THREE.Group(); tdesk.position.set(3.4,0,-4.5); scene.add(tdesk);
+box(2.4,.1,1.1,'#8b5e3c',0,.82,0,tdesk);
+box(2.4,.72,.06,'#6f4a2f',0,.42,.52,tdesk);
+box(.06,.72,1,'#6f4a2f',-1.17,.42,0,tdesk); box(.06,.72,1,'#6f4a2f',1.17,.42,0,tdesk);
+
+box(.5,.08,.36,'#3a86ff',.5,.91,-.1,tdesk); box(.46,.07,.34,'#ffb400',.52,.98,-.1,tdesk);
+box(.14,.18,.14,'#f4f1e6',.9,.96,.2,tdesk);
+// globe
+const globe = new THREE.Group(); globe.position.set(0,.87,-.2); tdesk.add(globe);
+box(.24,.04,.24,'#3a3a3a',0,0,0,globe); box(.04,.16,.04,'#3a3a3a',0,.1,0,globe);
+box(.3,.3,.3,'#3a86ff',0,.32,0,globe); box(.16,.14,.32,'#4fa65c',.05,.36,0,globe);
+
+// people
+const skins=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac','#d9a066'];
+const hairs=['#2b1b10','#5a3a1a','#141414','#d4a24c','#7a2e12','#3b2a20'];
+const shirts=['#e84a5f','#2a9d8f','#ffb400','#3a86ff','#7b5fd6','#f07c24','#264653','#43aa8b'];
+
+function head(p,y,skin,hair,style,glasses){
+  const hd = new THREE.Group(); hd.position.y = y; p.add(hd);
+  box(.46,.46,.46,skin,0,0,0,hd);
+  box(.07,.08,.02,'#1b1b1b',-.1,.04,.235,hd); box(.07,.08,.02,'#1b1b1b',.1,.04,.235,hd);
+  const mouth = box(.14,.04,.02,'#8a3b3b',0,-.11,.235,hd);
+  box(.5,.13,.5,hair,0,.27,0,hd);
+  box(.5,.14,.08,hair,0,.18,.22,hd); // fringe
+  if(style===1) box(.5,.5,.1,hair,0,.02,-.24,hd);
+  if(style===2){ box(.06,.42,.5,hair,-.25,.02,0,hd); box(.06,.42,.5,hair,.25,.02,0,hd); box(.5,.6,.1,hair,0,-.04,-.24,hd); }
+  if(glasses){ box(.36,.03,.02,'#222',0,.09,.245,hd); box(.14,.12,.015,'#222',-.1,.04,.245,hd).material=new THREE.MeshLambertMaterial({color:0x222222,transparent:true,opacity:.35}); box(.14,.12,.015,'#222',.1,.04,.245,hd).material=new THREE.MeshLambertMaterial({color:0x222222,transparent:true,opacity:.35}); }
+  return {hd,mouth};
+}
+function arm(p,x,y,c,skin,len){
+  const g = new THREE.Group(); g.position.set(x,y,0); p.add(g);
+  box(.18,len,.2,c,0,-len/2,0,g); box(.16,.16,.18,skin,0,-len-.08,0,g); return g;
+}
+
+// teacher (faces +z, toward the class)
+const teacher = new THREE.Group(); teacher.position.set(0,0,-5.6); scene.add(teacher);
+const legs = [-.14,.14].map(x=>{ const g=new THREE.Group(); g.position.set(x,.92,0); teacher.add(g);
+  box(.22,.82,.26,'#2f3e56',0,-.41,0,g); box(.24,.1,.34,'#1b1b1b',0,-.87,.04,g); return g; });
+box(.64,.78,.36,'#c8412d',0,1.3,0,teacher);
+box(.22,.5,.02,'#f4f1e6',0,1.42,.185,teacher);
+box(.66,.08,.38,'#2f3e56',0,.94,0,teacher);
+const tArmL = arm(teacher,-.42,1.62,'#c8412d','#e0ac69',.62);
+const tArmR = arm(teacher, .42,1.62,'#c8412d','#e0ac69',.62);
+const T = head(teacher,1.96,'#e0ac69','#2b1b10',2,true);
+box(.24,.24,.24,'#2b1b10',0,.34,-.2,T.hd); // bun
+
+// students
+const names=['Amelia','Oliver','Isla','Noah','Ava','Leo','Freya','Arlo','Maya','Theo','Grace','Alfie'];
+const students=[];
+const cols=[-4.8,-1.6,1.6,4.8], rows=[-1.6,1.1,3.8];
+let n=0;
+rows.forEach(z=>cols.forEach(x=>{
+  const u = new THREE.Group(); u.position.set(x,0,z); u.rotation.y = Math.PI; scene.add(u);
+  // chair
+  box(.6,.08,.56,'#3a86ff',0,.45,0,u); box(.6,.62,.07,'#3a86ff',0,.82,-.28,u);
+  [[-.26,-.24],[.26,-.24],[-.26,.24],[.26,.24]].forEach(([a,b])=>box(.05,.45,.05,'#9aa4ad',a,.22,b,u));
+  // desk
+  box(1.1,.08,.64,'#caa472',0,.8,.8,u);
+  [[-.5,.52],[.5,.52],[-.5,1.08],[.5,1.08]].forEach(([a,b])=>box(.06,.76,.06,'#9aa4ad',a,.38,b,u));
+  const bc = shirts[(n*3)%shirts.length];
+  box(.28,.03,.38,'#fbfaf5',-.12,.855,.78,u); box(.28,.03,.38,'#fbfaf5',.16,.855,.78,u); box(.02,.035,.38,bc,.02,.86,.78,u);
+  // student
+  const shirt = shirts[n%shirts.length], skin = skins[n%skins.length], hair = hairs[(n*5)%hairs.length];
+  const body = new THREE.Group(); u.add(body);
+  [-.12,.12].forEach(a=>{ box(.2,.18,.5,'#2f3e56',a,.58,.18,body); box(.18,.46,.2,'#2f3e56',a,.3,.44,body); box(.2,.08,.28,'#1b1b1b',a,.04,.48,body); });
+  box(.52,.62,.3,shirt,0,.98,-.04,body);
+  const aL = arm(body,-.35,1.24,shirt,skin,.48), aR = arm(body,.35,1.24,shirt,skin,.48);
+  aL.rotation.x = aR.rotation.x = -.75;
+  const S = head(body,1.53,skin,hair,n%3,n===5||n===10);
+  students.push({u,body,aR,aL,head:S.hd,mouth:S.mouth,name:names[n],raise:0,phase:Math.random()*6});
+  n++;
+}));
+
+// ================= state =================
+let now = 0, started = false, gameOver = false, mode = 'class';
+let speaker = -2, talkUntil = 0, speakEnd = 0, focusMe = false, raiseMe = 0;
+let score = 0, total = 0, told = 0;
+const sleep = ms => new Promise(r => setTimeout(() => { if(!gameOver) r(); }, ms));   // lesson halts once you're sent out
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ================= player =================
+const PLAYER = 5;
+const me = students[PLAYER];
+me.head.visible = false;
+const seatEye = new THREE.Vector3(me.u.position.x, 1.56, me.u.position.z + .02);
+const pos = seatEye.clone();
+const baseYaw = Math.atan2(-(0 - seatEye.x), -(-6.2 - seatEye.z));
+let yaw = baseYaw, pitch = -.08, tYaw = yaw, tPitch = pitch;
+let seated = true, stepPhase = 0, drag = null;
+
+const finePointer = matchMedia('(pointer:fine)').matches, coarse = matchMedia('(pointer:coarse)').matches;
+let mouseX = null, locked = false;
+const lookFree = () => !seated && finePointer && started;
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === stage; refreshUI(); });
+function lockMouse(){ if(stage.requestPointerLock){ try{ const p = stage.requestPointerLock(); if(p && p.catch) p.catch(()=>{}); }catch(e){} } }
+let downAt = null, mouseNdc = null;
+function ndcOf(e){ const r = stage.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); }
+function itemAt(ndc){
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(itemMeshes, false).find(h => h.object.userData.item.state === 'rest');
+  return h ? h.object.userData.item : null;
+}
+stage.addEventListener('click', e => {
+  if(mode === 'chase' && lookFree() && !locked){ lockMouse(); return; }
+  if(!started || gameOver) return;
+  if(locked){ if(held) throwHeld(); else if(target) grab(target); return; }
+  const moved = downAt ? Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) : 0;
+  if(moved < 6 && held && !locked){ putDown(ndcOf(e)); return; }
+  if(moved < 6 && !held){ const it = itemAt(ndcOf(e)); if(it){ grab(it); return; } }
+  if(lookFree() && moved < 6) lockMouse();
+});
+stage.addEventListener('mousemove', e => { mouseNdc = ndcOf(e); });
+stage.addEventListener('mouseleave', () => { mouseNdc = null; });
+addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  if(!lookFree()) return;
+  tYaw -= e.movementX * .0032;
+  tPitch = Math.max(-.6, Math.min(1.45, tPitch + e.movementY * .0032));
+});
+document.addEventListener('mouseleave', () => mouseX = null);
+stage.addEventListener('pointerdown', e => { downAt = {x:e.clientX, y:e.clientY}; drag = {x:e.clientX, y:e.clientY}; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => {
+  if(!drag || (lookFree() && e.pointerType === 'mouse')) return;
+  tYaw += (e.clientX - drag.x) * .0045; tPitch += (e.clientY - drag.y) * .0045;
+  if(seated) tYaw = Math.max(baseYaw - 1.5, Math.min(baseYaw + 1.5, tYaw));
+  tPitch = Math.max(-.6, Math.min(1.45, tPitch));
+  drag = {x:e.clientX, y:e.clientY};
+});
+['pointerup','pointercancel'].forEach(ev => stage.addEventListener(ev, () => drag = null));
+
+const keys = {};
+const alias = {ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'};
+addEventListener('keydown', e => {
+  if(!started || (gameOver && mode !== 'chase')) return;
+  if(document.activeElement && document.activeElement.id === 'ans') return;
+  const k = alias[e.code] || e.code;
+  if(mode === 'chase' && !['KeyW','KeyA','KeyS','KeyD'].includes(k)) return;
+  if(k === 'KeyE'){ toggleStand(); e.preventDefault(); return; }
+  if(k === 'KeyF'){ if(held) putDown(); else if(target) grab(target); e.preventDefault(); return; }
+  if(k === 'KeyQ'){ throwHeld(); e.preventDefault(); return; }
+  if(['KeyW','KeyA','KeyS','KeyD'].includes(k)){ keys[k] = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { keys[alias[e.code] || e.code] = false; });
+addEventListener('blur', () => { for(const k in keys) keys[k] = false; });
+document.querySelectorAll('#pad button').forEach(btn => {
+  const k = btn.dataset.k;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; btn.setPointerCapture(e.pointerId); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => btn.addEventListener(ev, () => keys[k] = false));
+});
+
+// collision
+const solids = [];
+const addSolid = (x0,x1,z0,z1) => solids.push([x0,x1,z0,z1]);
+students.forEach(s => { const {x,z} = s.u.position; addSolid(x-.6, x+.6, z-1.15, z+.35); });
+addSolid(2.15, 4.65, -5.1, -3.9); addSolid(-5.5, -2.5, 6.25, 7); addSolid(-7.6, -6.8, -6.6, -5.8);
+const R = .28;
+function blocked(x, z){
+  if(x < -7.7 || x > 7.7 || z < -6.65 || z > 6.7) return true;
+  if(Math.hypot(x - teacher.position.x, z - teacher.position.z) < .6) return true;
+  return solids.some(([x0,x1,z0,z1]) => x > x0-R && x < x1+R && z > z0-R && z < z1+R);
+}
+// surfaces thrown things can land on: [x0,x1,z0,z1,top]
+const surfaces = students.map(s => { const {x,z} = s.u.position; return [x-.55, x+.55, z-1.12, z-.48, .84]; });
+surfaces.push([2.2, 4.6, -5.05, -3.95, .87]);
+
+// classroom door (back wall)
+box(1.2,2.3,.08,'#8b5e3c',6,1.15,6.96); box(.1,.1,.06,'#d9c38a',5.55,1.1,6.9); box(.5,.6,.02,new THREE.MeshBasicMaterial({color:0xcfeaff}),6,1.75,6.91);
+
+// ================= DOM =================
+const $ = id => document.getElementById(id);
+const $ask=$('ask'), $q=$('q'), $ans=$('ans'), $send=$('send'), $fb=$('fb'), $form=$('form'), $score=$('score'),
+      $stand=$('stand'), $hint=$('hint'), $pad=$('pad'), $book=$('book'), $choices=$('choices'), $keysRow=$('keysRow'),
+      $pron=$('pron'), $pronRow=$('pronRow'), $unit=$('unit'), $cross=$('cross'), $prompt=$('prompt'), $acts=$('acts'),
+      $grab=$('grab'), $throw=$('throw'), $told=$('told'), $flash=$('flash'), $fade=$('fade'), $voice=$('voice');
+
+// accent keys
+['á','é','í','ó','ú','ñ','ü','¿','¡'].forEach(ch => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label','Insert ' + ch);
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.addEventListener('click', () => {
+    if($ans.disabled) return;
+    const s = $ans.selectionStart ?? $ans.value.length, e = $ans.selectionEnd ?? s;
+    $ans.value = $ans.value.slice(0,s) + ch + $ans.value.slice(e); $ans.focus(); $ans.setSelectionRange(s+1, s+1);
+  });
+  $keysRow.appendChild(b);
+});
+
+// ================= voice =================
+let voiceOn = false, esVoice = null, enVoice = null;
+function pickVoices(){
+  const v = speechSynthesis.getVoices();
+  esVoice = v.find(x => x.lang === 'es-ES') || v.find(x => x.lang && x.lang.startsWith('es')) || null;
+  enVoice = v.find(x => x.lang === 'en-GB') || v.find(x => x.lang && x.lang.startsWith('en')) || null;
+}
+const hasSpeech = 'speechSynthesis' in window;
+if(hasSpeech){ pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
+function speak(text, lang = 'es', force){
+  if(!hasSpeech || (!voiceOn && !force)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[«»"]/g,''));
+  u.lang = lang === 'es' ? 'es-ES' : 'en-GB'; const v = lang === 'es' ? esVoice : enVoice; if(v) u.voice = v;
+  u.rate = lang === 'es' ? .88 : 1;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function setVoice(on){ voiceOn = on && hasSpeech; $voice.textContent = voiceOn ? 'Voice on' : 'Voice off'; $voice.setAttribute('aria-pressed', String(voiceOn)); if(!voiceOn && hasSpeech) speechSynthesis.cancel(); }
+$voice.addEventListener('click', () => setVoice(!voiceOn));
+if(!hasSpeech) $voice.hidden = true;
+let pronSpeak = '';
+$('hear').addEventListener('click', () => speak(pronSpeak, 'es', true));
+
+// ================= speech bubbles =================
+function makeBubble(){
+  const c=document.createElement('canvas'); c.width=640; c.height=300;
+  const t=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,opacity:0}));
+  sp.scale.set(2.8,1.31,1); sp.renderOrder=10; scene.add(sp);
+  return {c,t,sp,show:0};
+}
+function drawBubble(b,text,tint){
+  const g=b.c.getContext('2d'), w=640, h=300; g.clearRect(0,0,w,h);
+  let size = 42; g.font='600 '+size+'px Lexend, system-ui, sans-serif';
+  const wrap = () => { const words=text.split(' '), lines=[]; let line=''; words.forEach(wd=>{ const t=line?line+' '+wd:wd; if(g.measureText(t).width>560&&line){lines.push(line);line=wd;} else line=t; }); lines.push(line); return lines; };
+  let lines = wrap();
+  while(lines.length > 4 && size > 28){ size -= 4; g.font='600 '+size+'px Lexend, system-ui, sans-serif'; lines = wrap(); }
+  const lh = size*1.24, bh=lines.length*lh+34, bw=Math.min(620,Math.max(...lines.map(l=>g.measureText(l).width))+56);
+  const x=(w-bw)/2, y=Math.max(4,252-bh), r=24;
+  g.beginPath(); g.moveTo(x+r,y); g.lineTo(x+bw-r,y); g.quadraticCurveTo(x+bw,y,x+bw,y+r); g.lineTo(x+bw,y+bh-r); g.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh);
+  g.lineTo(w/2+22,y+bh); g.lineTo(w/2,292); g.lineTo(w/2-22,y+bh);
+  g.lineTo(x+r,y+bh); g.quadraticCurveTo(x,y+bh,x,y+bh-r); g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+  g.fillStyle=tint||'#ffffff'; g.fill(); g.lineWidth=6; g.strokeStyle='#1f2a30'; g.stroke();
+  g.fillStyle='#1f2a30'; g.textAlign='center'; g.textBaseline='middle';
+  lines.forEach((l,i)=>g.fillText(l,w/2,y+17+lh/2+i*lh));
+  b.t.needsUpdate=true;
+}
+const tBubble=makeBubble(), sBubble=makeBubble(), hBubble=makeBubble();
+
+// ================= pick-up-able things =================
+const items = [], itemMeshes = [];
+function makeItem(kind, x, y, z, ry){
+  const g = new THREE.Group(); g.position.set(x,y,z); g.rotation.y = ry || 0; scene.add(g);
+  const M = c => new THREE.MeshLambertMaterial({color:c});
+  let h = .02, r = .08, name = '';
+  if(kind === 'pencil'){ box(.04,.04,.26,M('#ffb400'),0,0,0,g); box(.036,.036,.05,M('#f2d3a2'),0,0,.155,g); box(.02,.02,.02,M('#333333'),0,0,.185,g); box(.042,.042,.04,M('#ff8fab'),0,0,-.15,g); name='el lápiz'; }
+  if(kind === 'rubber'){ box(.12,.05,.07,M('#ff8fab'),0,0,0,g); box(.06,.052,.072,M('#3a86ff'),.02,0,0,g); h=.025; name='la goma'; }
+  if(kind === 'apple' || kind === 'gapple'){ box(.2,.2,.2,M(kind==='apple'?'#d62828':'#7cc242'),0,0,0,g); box(.04,.08,.04,M('#5a3a1a'),0,.13,0,g); box(.08,.03,.05,M('#4fa65c'),.05,.15,0,g); h=.1; r=.12; name = kind==='apple' ? 'la manzana roja' : 'la manzana verde'; }
+  if(kind === 'chalk' || kind === 'pchalk'){ box(.18,.045,.045,M(kind==='chalk'?'#f4f1e6':'#ff9a9a'),0,0,0,g); h=.023; name = kind==='chalk' ? 'la tiza blanca' : 'la tiza rosa'; }
+  const it = {g, kind, name, h, r, vel:new THREE.Vector3(), spin:new THREE.Vector3(), state:'rest', hitDone:true, resolved:true};
+  g.traverse(m => { if(m.isMesh){ m.userData.item = it; itemMeshes.push(m); } });
+  items.push(it); return it;
+}
+students.forEach((s,i) => { const {x,z} = s.u.position; makeItem('pencil', x-.4, .86, z-.7); if(i % 2 === 0) makeItem('rubber', x+.4, .865, z-.98, .4); });
+makeItem('apple', 2.7, .97, -4.35); makeItem('apple', 2.95, .97, -4.2, .5); makeItem('gapple', 2.75, .97, -4.65, .2);
+makeItem('chalk', -2.2, 1.23, -6.8); makeItem('pchalk', -1.8, 1.23, -6.8);
+
+let target = null, held = null;
+const ray = new THREE.Raycaster(); ray.far = 2.4;
+const centre = new THREE.Vector2(0,0);
+function setGlow(it, on){ it.g.traverse(m => { if(m.isMesh) m.material.emissive.setHex(on ? 0x444422 : 0); }); }
+function grab(it){
+  if(held || gameOver || it.state === 'held') return;
+  held = it; it.state = 'held'; setGlow(it, false); target = null; sfx('pick'); refreshUI(); wrongPick(it);
+}
+const englishName = {pencil:'pencil', rubber:'rubber', apple:'red apple', gapple:'green apple', chalk:'white chalk', pchalk:'pink chalk'};
+function throwHeld(){
+  if(!held || gameOver) return;
+  const it = held; held = null;
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  it.vel.copy(dir).multiplyScalar(10).add(new THREE.Vector3(0,1.6,0));
+  it.spin.set(Math.random()*12-6, Math.random()*12-6, Math.random()*12-6);
+  it.state = 'fly'; it.hitDone = false; it.resolved = false; sfx('throw');
+  const seen = seesMe();
+  if(mode === 'class') setTimeout(() => { if(!it.resolved){ it.resolved = true; if(seen || seesMe()) scold('throw'); else sneaky(); } }, 1500);
+  refreshUI();
+}
+function sneaky(){
+  if(gameOver) return;
+  if(Math.random() < .25){ const i = eagerPool[Math.floor(Math.random()*eagerPool.length)]; snitch(i, 200); }
+  else toast('She didn\u2019t see that…');
+}
+function nearestHit(p, rad){
+  for(let i = 0; i < students.length; i++){
+    if(i === PLAYER) continue;
+    const s = students[i], x = s.u.position.x, z = s.u.position.z;
+    if(Math.hypot(p.x-x, p.y-1.53, p.z-z) < .3 + rad || Math.hypot(p.x-x, p.y-1.0, p.z-z) < .33 + rad) return {who:'student', i};
+  }
+  const tp = teacher.position;
+  if(Math.hypot(p.x-tp.x, p.y-1.96, p.z-tp.z) < .3+rad || Math.hypot(p.x-tp.x, p.y-1.3, p.z-tp.z) < .4+rad || Math.hypot(p.x-tp.x, p.y-.5, p.z-tp.z) < .3+rad) return {who:'teacher'};
+  return null;
+}
+let ouchUntil = 0, ouchIdx = -1, tHitT = -9;
+const ouches = ['¡Ay!','¡Oye, Leo!','¡Au! ¿Por qué?','¡Ay, mi cabeza!'];
+const angryLines = ['¡Oye! ¡Eso duele!','¡Leo! ¿Pero qué haces?','¡Ay! ¡Para ya, Leo!','¡Se lo voy a decir a la profe!'];
+const angrierLines = ['¡Otra vez no, Leo!','¡Ya está bien, Leo!','¡Déjame en paz!'];
+function onHit(h, it, dir){
+  it.resolved = true;
+  sfx('hit');
+  if(h.who === 'teacher'){ tHitT = now; atBoard = false; scold('hitTeacher'); return; }
+  const s = students[h.i];
+  dir.y = 0; if(dir.lengthSq() < 1e-4) dir.set(pos.x - s.u.position.x, 0, pos.z - s.u.position.z).multiplyScalar(-1);
+  dir.normalize();
+  s.hitT = now; s.hitDir = {x:-dir.x, z:-dir.z};          // into the unit's local frame (it is turned 180°)
+  s.anger = (s.anger || 0) + 1; s.angryUntil = now + 6 + s.anger*2;
+  const pool = s.anger > 1 ? angrierLines : angryLines;
+  ouchIdx = h.i; ouchUntil = now + 2.4; drawBubble(sBubble, pool[(s.anger - 1) % pool.length], '#ffc9c0');
+  setTimeout(() => { if(seesMe()) scold('hitStudent', s.name); else if(Math.random() < .6) snitch(h.i, 300); else toast('She didn\u2019t see that…'); }, 900);
+}
+// angry faces: brows and flushed cheeks, hidden until needed
+students.forEach((s,i) => {
+  if(i === PLAYER) return;
+  const bl = box(.13,.035,.02,'#1b1b1b',-.1,.12,.237,s.head), br = box(.13,.035,.02,'#1b1b1b',.1,.12,.237,s.head);
+  bl.rotation.z = -.45; br.rotation.z = .45;
+  const cl = box(.07,.045,.015,'#e0525a',-.16,-.05,.236,s.head), cr = box(.07,.045,.015,'#e0525a',.16,-.05,.236,s.head);
+  s.angryBits = [bl,br,cl,cr]; s.angryBits.forEach(m => { m.visible = false; m.castShadow = false; });
+  s.angryAmt = 0;
+});
+// your own legs, so you can see your feet when you look down
+const myLegs = new THREE.Group(); myLegs.visible = false; scene.add(myLegs);
+const myLeg = [-.13,.13].map(x => { const g = new THREE.Group(); g.position.set(x,.92,0); myLegs.add(g); box(.2,.82,.24,'#2f3e56',0,-.41,0,g); box(.22,.1,.34,'#1b1b1b',0,-.87,.05,g); return g; });
+myLegs.traverse(m => { if(m.isMesh) m.castShadow = true; });
+function stepItems(dt){
+  const sub = 3, d = dt/sub;
+  for(const it of items){
+    if(it.state === 'held'){
+      const p = camera.localToWorld(new THREE.Vector3(.34,-.17,-.5));
+      it.g.position.copy(p); it.g.quaternion.copy(camera.quaternion);
+      continue;
+    }
+    if(it.state !== 'fly') continue;
+    for(let k = 0; k < sub; k++){
+      const p = it.g.position, prevY = p.y;
+      it.vel.y -= 9.8*d;
+      p.addScaledVector(it.vel, d);
+      it.g.rotation.x += it.spin.x*d; it.g.rotation.y += it.spin.y*d; it.g.rotation.z += it.spin.z*d;
+      const lim = mode === 'class' ? [-7.9,7.9,-6.9,6.9] : [CX-2,CX+2,-11.9,11.9];
+      if(p.x < lim[0]){ p.x = lim[0]; it.vel.x *= -.4; } if(p.x > lim[1]){ p.x = lim[1]; it.vel.x *= -.4; }
+      if(p.z < lim[2]){ p.z = lim[2]; it.vel.z *= -.4; } if(p.z > lim[3]){ p.z = lim[3]; it.vel.z *= -.4; }
+      if(p.y > 4.9){ p.y = 4.9; it.vel.y *= -.3; }
+      let floorY = it.h;
+      if(mode === 'class') for(const [x0,x1,z0,z1,top] of surfaces){ if(p.x>x0 && p.x<x1 && p.z>z0 && p.z<z1 && prevY >= top + it.h - .02){ floorY = top + it.h; break; } }
+      if(p.y < floorY){
+        p.y = floorY; it.vel.y *= -.32; it.vel.x *= .6; it.vel.z *= .6; it.spin.multiplyScalar(.5);
+        if(it.vel.length() < .7){ it.vel.set(0,0,0); it.state = 'rest'; it.g.rotation.x = 0; it.g.rotation.z = 0; break; }
+      }
+      if(!it.hitDone && mode === 'class' && it.vel.length() > 2){
+        const h = nearestHit(p, it.r);
+        if(h){ it.hitDone = true; it.vel.x *= -.25; it.vel.z *= -.25; it.vel.y = Math.max(it.vel.y, .8); onHit(h, it, new THREE.Vector3(it.vel.x, 0, it.vel.z).multiplyScalar(-4)); }
+      }
+    }
+  }
+}
+
+// ================= telling off =================
+let last = null, scoldUntil = 0, scoldCool = 0, lastScold = -9;
+const teacherSpeaking = () => speaker === -1 && now < speakEnd && now > scoldUntil;
+const scoldLines = {
+  walk: [['¡Leo! ¡Siéntate, por favor!','Leo! Sit down, please!'],['Leo, no se camina mientras hablo.',"Leo, we don't walk around while I'm talking."],['¡Leo! ¿Adónde vas? ¡A tu sitio!','Leo! Where are you going? Back to your seat!'],['Leo, escucha, por favor. ¡Siéntate!','Leo, listen, please. Sit down!']],
+  throw: [['¡Leo! ¡En clase no se tiran cosas!',"Leo! We don't throw things in class!"],['¡Leo! ¿Qué haces? ¡Deja eso!','Leo! What are you doing? Put that down!']],
+  hitStudent: [['¡Leo! ¡Pídele perdón a NAME!','Leo! Say sorry to NAME!'],['¡Leo! ¡No se le tiran cosas a NAME!',"Leo! Don't throw things at NAME!"]],
+  standing: [['Leo, ¿por qué estás de pie? ¡Siéntate!','Leo, why are you standing up? Sit down!'],['¿Leo? ¿Qué haces ahí? ¡A tu sitio!','Leo? What are you doing over there? Back to your seat!']],
+  hitTeacher: [['¡LEO! ¡Me has dado! ¡Es inaceptable!','LEO! You hit me! That is unacceptable!'],['¿Perdona? ¡Leo! ¡A mí no se me tira nada!','Excuse me? Leo! Nobody throws things at me!']]
+};
+const LIMIT = 10;
+const toldText = () => told ? 'Told off ' + told + ' of ' + LIMIT : '';
+function scold(kind, name){
+  if(gameOver || mode !== 'class') return;
+  if(kind === 'walk' && now < scoldCool) return;
+  if(now < lastScold + .8) return;
+  lastScold = now;
+  if(passes > 0 && kind !== 'hitTeacher'){
+    passes--; renderLoot(); toast('🎫 Helper pass used: let off this time');
+    transient('Leo… te lo perdono porque eres mi ayudante.', 2600, '#fff3c4'); return;
+  }
+  const list = scoldLines[kind]; let [es,en] = list[told % list.length];
+  es = es.replace('NAME', name || ''); en = en.replace('NAME', name || '');
+  told++; renderMeter(); sfx('scold'); atBoard = false; breakStreak();
+  $flash.classList.add('on'); setTimeout(() => $flash.classList.remove('on'), 600);
+  if(told > LIMIT){ startChase(); return; }
+  if(told === LIMIT){ es += ' ¡Última advertencia!'; en += ' Last warning!'; }
+  scoldUntil = now + 3; scoldCool = now + 5; talkUntil = now + 2.2;
+  drawBubble(tBubble, es, '#ffd9d2'); speak(es);
+  $ask.textContent = 'Profesora García: ' + en;
+  setTimeout(() => { if(!gameOver && last && now >= scoldUntil - .05){ drawBubble(last.b, last.es, last.tint); $ask.textContent = pendingQ ? askLine() : last.ask; } }, 3050);
+}
+
+// ================= stand / sit =================
+const chair = new THREE.Vector2(seatEye.x, seatEye.z);
+const nearChair = () => Math.hypot(pos.x - chair.x, pos.z - chair.y) < 1.6;
+function toggleStand(){
+  if(gameOver) return;
+  if(seated){
+    seated = false; me.body.visible = false;
+    pos.set(seatEye.x + 1.0, 1.72, seatEye.z - .3);
+    if(teacherSpeaking() && !roamOK && seesMe()) scold('walk');
+  } else {
+    if(!nearChair()) return;
+    seated = true; me.body.visible = true; pos.copy(seatEye);
+    if(document.pointerLockElement) document.exitPointerLock();
+    tYaw = yaw = baseYaw; tPitch = -.08;
+  }
+  refreshUI();
+}
+$stand.addEventListener('click', toggleStand);
+$grab.addEventListener('click', () => { if(target) grab(target); });
+$throw.addEventListener('click', throwHeld);
+$('put').addEventListener('click', () => putDown());
+
+function refreshUI(){
+  if(gameOver){ $book.hidden = true; $pad.classList.toggle('on', mode === 'chase' && coarse); $acts.classList.remove('on'); $cross.hidden = true; $prompt.textContent = ''; $stand.disabled = true; return; }
+  $pad.classList.toggle('on', !seated && coarse);
+  $acts.classList.toggle('on', coarse && (!!held || !!target));
+  $grab.hidden = !target || !!held; $throw.hidden = !held; $('put').hidden = !held;
+  $book.classList.toggle('away', !seated);
+  $hint.textContent = seated ? "You're Leo, second row. Drag to look around."
+    : coarse ? 'Use the arrows to walk. Drag to look.'
+    : locked ? 'WASD to walk, mouse to look. Esc frees the cursor.' : 'WASD to walk, mouse to look. Click to lock the mouse.';
+  if(seated){ $stand.textContent = 'Stand up (E)'; $stand.disabled = false; }
+  else { const n = nearChair(); $stand.textContent = n ? 'Sit down (E)' : 'Walk back to your desk to sit'; $stand.disabled = !n; }
+  const can = !!resolveAnswer && seated;
+  $ans.disabled = $send.disabled = !(can && !choiceMode);
+  $choices.querySelectorAll('button').forEach(b => b.disabled = !can);
+  const $sk = document.getElementById('skip'); if($sk) $sk.disabled = !resolveAnswer;
+  $ans.placeholder = resolveAnswer && !seated ? 'Sit down to write your answer' : 'Write your answer…';
+}
+
+// ================= sound effects (synthesised, no files) =================
+let soundOn = true, actx = null;
+function sfx(kind){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime, out = actx.createGain(); out.gain.value = .18; out.connect(actx.destination);
+    const tone = (f, t, d, type='sine', g=1, f2) => {
+      const o = actx.createOscillator(), a = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0+t);
+      if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0+t+d);
+      a.gain.setValueAtTime(0, t0+t); a.gain.linearRampToValueAtTime(g, t0+t+.01); a.gain.exponentialRampToValueAtTime(.001, t0+t+d);
+      o.connect(a); a.connect(out); o.start(t0+t); o.stop(t0+t+d+.02);
+    };
+    const noise = (t, d, freq, g=1, hp) => {
+      const n = actx.createBufferSource(), buf = actx.createBuffer(1, actx.sampleRate*d, actx.sampleRate), ch = buf.getChannelData(0);
+      for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * (1 - i/ch.length);
+      n.buffer = buf; const f = actx.createBiquadFilter(); f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = freq;
+      const a = actx.createGain(); a.gain.value = g; n.connect(f); f.connect(a); a.connect(out); n.start(t0+t);
+    };
+    if(kind === 'right'){ tone(660,0,.14,'triangle'); tone(990,.1,.25,'triangle'); }
+    if(kind === 'wrong'){ tone(220,0,.28,'sawtooth',.5,150); }
+    if(kind === 'scold'){ tone(330,0,.12,'square',.45); tone(262,.14,.22,'square',.45); }
+    if(kind === 'hit'){ noise(0,.12,700,1.4); tone(140,0,.12,'sine',.8,70); }
+    if(kind === 'throw'){ noise(0,.25,2500,.5,true); }
+    if(kind === 'pick'){ tone(520,0,.06,'sine',.7,760); }
+    if(kind === 'put'){ tone(300,0,.07,'sine',.6,220); noise(0,.05,900,.4); }
+    if(kind === 'star'){ [784,988,1175,1568].forEach((f,i) => tone(f,i*.07,.3,'triangle',.7)); }
+    if(kind === 'forgive'){ tone(523,0,.12,'sine',.6); tone(784,.08,.18,'sine',.6); }
+    if(kind === 'task'){ tone(587,0,.1,'triangle'); tone(880,.08,.1,'triangle'); tone(1175,.16,.22,'triangle'); }
+  }catch(e){}
+}
+const $sound = $('sound');
+function setSound(on){ soundOn = on; $sound.textContent = on ? 'Sound on' : 'Sound off'; $sound.setAttribute('aria-pressed', String(on)); }
+$sound.addEventListener('click', () => setSound(!soundOn));
+
+// ================= toast + behaviour meter =================
+const $toast = $('toast'); let toastT = 0;
+function toast(msg){ $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $toast.classList.remove('on'), 2200); }
+const $meter = $('meter');
+for(let i=0;i<10;i++) $meter.appendChild(document.createElement('i'));
+function renderMeter(){
+  const segs = $meter.children;
+  for(let i=0;i<segs.length;i++){
+    segs[i].classList.toggle('on', i < told);
+    segs[i].style.setProperty('--c', i < 4 ? '#e0a526' : i < 7 ? '#e0701f' : '#c8412d');
+  }
+  $meter.setAttribute('aria-valuenow', String(told));
+  $told.classList.toggle('ok', told === 0);
+  $told.textContent = told > LIMIT ? 'Headteacher called' : told === 0 ? 'Behaviour: good' : told >= LIMIT ? 'Last warning!' : 'Tellings-off: ' + told + ' of ' + LIMIT;
+}
+
+// ================= what the teacher can see =================
+let atBoard = false, roamOK = false;
+function seesMe(){
+  if(atBoard) return false;
+  const r = teacher.rotation.y, fx = Math.sin(r), fz = Math.cos(r);
+  const dx = pos.x - teacher.position.x, dz = pos.z - teacher.position.z, L = Math.hypot(dx,dz) || 1;
+  return (fx*dx + fz*dz)/L > .42;
+}
+const snitchLines = ['¡Profe! ¡Leo me ha tirado algo!','¡Profe, Leo está tirando cosas!','¡Señorita! ¡Ha sido Leo!'];
+function snitch(i, delay){
+  setTimeout(() => {
+    if(gameOver) return;
+    ouchIdx = i; ouchUntil = now + 2; drawBubble(sBubble, snitchLines[Math.floor(Math.random()*snitchLines.length)], '#fff3c4');
+    toast(students[i].name + ' told on you');
+    atBoard = false; boardHold = now + 1.5;
+    setTimeout(() => scold('throw'), 1100);
+  }, delay);
+}
+let boardHold = 0;
+
+// ================= putting things down =================
+function putDown(ndc){
+  if(!held) return false;
+  ray.setFromCamera(ndc || centre, camera);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  let best = null;
+  const planes = mode === 'class' ? surfaces.concat([[-7.8,7.8,-6.8,6.8,0]]) : [[CX-2,CX+2,-11.8,11.8,0]];
+  if(d.y < -.02) for(const [x0,x1,z0,z1,top] of planes){
+    const t = (top + held.h - o.y) / d.y; if(t <= 0 || t > 3.2) continue;
+    const x = o.x + d.x*t, z = o.z + d.z*t;
+    if(x > x0 && x < x1 && z > z0 && z < z1 && (!best || t < best.t)) best = {t, x, z, y: top + held.h};
+  }
+  const it = held; held = null;
+  if(best){ it.g.position.set(best.x, best.y, best.z); it.g.rotation.set(0, yaw, 0); it.state = 'rest'; }
+  else { it.state = 'fly'; it.vel.set(0,0,0); it.spin.set(0,0,0); it.hitDone = true; it.resolved = true; }
+  sfx('put'); refreshUI(); return true;
+}
+function teacherTakes(it, x, y, z){
+  if(held === it) held = null;
+  it.state = 'rest'; it.g.position.set(x, y, z); it.g.rotation.set(0,0,0);
+  refreshUI();
+}
+
+// ================= lessons =================
+const near = (x, z, r) => Math.hypot(pos.x - x, pos.z - z) < r;
+const holding = (...kinds) => held && kinds.includes(held.kind);
+const apples = () => items.filter(it => it.kind === 'apple');
+const onMyDesk = it => { const [x0,x1,z0,z1] = surfaces[PLAYER]; const p = it.g.position; return it.state === 'rest' && p.x > x0-.05 && p.x < x1+.05 && p.z > z0-.05 && p.z < z1+.05 && p.y > .8; };
+const nearTeacher = r => Math.hypot(pos.x - teacher.position.x, pos.z - teacher.position.z) < r;
+
+const LESSONS = [
+{ id:'l1', title:'Lección 1: Primeros pasos', en:'Greetings, gender, ser and estar, questions, classroom instructions', units:[
+  { en:'Greetings', es:'Los saludos', intro:['Primero: los saludos.','First: greetings.'],
+    board:['por la mañana → buenos días','por la tarde → buenas tardes','por la noche → buenas noches'],
+    steps:[
+      {teach:'Hola significa «hello».', en:'Hola means hello.', pron:'hola → OH-la (the H is silent)'},
+      {teach:'Por la mañana decimos «buenos días».', en:'In the morning we say buenos días.', pron:'buenos días → BWEH-nos DEE-as'},
+      {type:'choice', es:'Son las nueve de la mañana. ¿Qué dices?', en:"It's nine in the morning. What do you say?", opts:['Buenas noches','Buenos días','Buenas tardes'], ok:'Buenos días', why:'Por la mañana: buenos días.', whyEn:'Buenos días is for the morning. Buenas tardes is the afternoon, buenas noches the night.', pron:'buenas tardes → BWEH-nas TAR-des, buenas noches → BWEH-nas NO-ches',
+        more:'<b>Días</b> is masculine, so it takes <b>buenos</b>. <b>Tardes</b> and <b>noches</b> are feminine, so they take <b>buenas</b>. Buenas tardes starts after lunch (around 2pm in Spain) and buenas noches once it gets dark, for both hello and goodnight.'},
+      {type:'text', es:'Mira la pizarra. ¿Qué día es hoy?', en:'Look at the board. What day is it today?', ok:['jueves','hoy es jueves'], why:'Hoy es jueves.', pron:'jueves → HWEH-bes (J is a throaty H)', hint:'The date is at the top of the board.',
+        more:'The days are on the poster on the right wall. In Spanish they have <b>no capital letter</b>: lunes, martes, miércoles, jueves, viernes, sábado, domingo. To say what day it is: <b>Hoy es…</b>'},
+      {teach:'Las preguntas empiezan con ¿.', en:'Questions open with ¿ and exclamations with ¡. Use the keys under your answer.', pron:'¿Cómo estás? → KOH-mo es-TAHS'},
+      {type:'text', es:'Escribe «How are you?» a un amigo.', en:'Write "How are you?" to a friend (informal).', ok:['¿cómo estás?'], exact:true, punct:true, why:'¿Cómo estás?', pron:'cómo → KOH-mo, estás → es-TAHS', hint:'Start with ¿ and use the tú form of estar.',
+        wrong:{'como esta':'Está is the formal usted form. To a friend, use tú: estás.','como eres':'¿Cómo eres? asks what someone is like. For how are you, use estar: estás.','que tal':'¿Qué tal? works too, but I asked for cómo + estar.'},
+        more:'<b>Tú</b> is for friends and family; <b>usted</b> is polite, for teachers and adults you don\'t know. How are you uses <b>estar</b> because it\'s about how you feel right now: ¿Cómo estás? (tú), ¿Cómo está? (usted).'},
+      {type:'choice', es:'Hablas con la directora. ¿Cómo ___ usted?', en:"You're talking to the headteacher. How ___ you? (formal)", opts:['estás','está'], ok:'está', why:'Con usted: ¿Cómo está?', whyEn:'Usted takes the same verb form as él/ella: está.', pron:'usted → oos-TED',
+        more:'<b>Usted</b> is grammatically third person, like él and ella, even though it means "you". Every verb with usted uses the él/ella ending: usted <b>está</b>, usted <b>es</b>, usted <b>habla</b>.'}
+    ]},
+  { en:'Gender and agreement', es:'El género', intro:['Ahora: el género y la concordancia.','Now: gender and agreement.'],
+    board:['el libro rojo → los libros rojos','la manzana roja → las manzanas rojas','el lápiz (¡ojo! no termina en -o)'],
+    steps:[
+      {teach:'Todos los sustantivos tienen género.', en:'Every noun is either masculine or feminine.'},
+      {teach:'El libro es masculino. La manzana es femenina.', en:'El libro (book) is masculine; la manzana (apple) is feminine.', pron:'libro → LEE-bro, manzana → man-THAH-na'},
+      {type:'choice', es:'¿___ manzana?', en:'Which article goes with manzana (apple)?', opts:['el','la'], ok:'la', why:'La manzana: es femenina.', whyEn:'Manzana ends in -a and is feminine, so it takes la.', pron:'manzana → man-THAH-na',
+        more:'<b>El</b> and <b>la</b> both mean "the". Most nouns ending in <b>-o</b> are masculine and most ending in <b>-a</b> are feminine, but learn every noun with its article.'},
+      {type:'choice', es:'¿___ lápiz?', en:'Which article goes with lápiz (pencil)?', opts:['el','la'], ok:'el', why:'El lápiz: es masculino.', whyEn:'Lápiz is masculine. Always learn the article with the noun.', pron:'lápiz → LAH-peeth (Spain) or LAH-pees',
+        more:'Nouns ending in other letters can go either way: <b>el lápiz</b>, <b>el profesor</b>, but <b>la luz</b>, <b>la clase</b>. The plural of lápiz is lápices.'},
+      {teach:'El adjetivo va después y concuerda: la manzana roja.', en:'Adjectives go after the noun and agree with it: el libro rojo, la manzana roja.', pron:'rojo → ROH-ho, roja → ROH-ha'},
+      {type:'text', es:'Completa: La manzana es ___. (red)', en:'Complete: The apple is ___. (red)', ok:['roja'], exact:true, why:'La manzana es roja.', pron:'roja → ROH-ha', hint:'Manzana is feminine.', wrong:{rojo:'Manzana is feminine, so rojo becomes roja.'},
+        more:'Adjectives ending in <b>-o</b> have four forms: rojo, roja, rojos, rojas. Those ending in <b>-e</b> or a consonant only change for plural: verde → verdes, azul → azules.'},
+      {teach:'En plural cambia todo: los libros rojos.', en:'In the plural the article, noun and adjective all change: los libros rojos, las manzanas rojas.'},
+      {type:'text', es:'Traduce: «the red books».', en:'Translate: "the red books".', ok:['los libros rojos'], exact:true, why:'Los libros rojos.', pron:'libros → LEE-bros', hint:'Article, noun and adjective all go plural.',
+        wrong:{'los libros rojo':'The adjective has to be plural too: rojos.','las libros rojos':'Libro is masculine: los, not las.','los rojos libros':'Colours go after the noun: los libros rojos.','el libros rojos':'The plural article is los.','los libro rojos':'The noun needs its plural -s: libros.'},
+        more:'Three things change together: <b>el → los</b>, <b>libro → libros</b> and <b>rojo → rojos</b>. And the colour comes <b>after</b> the noun.'}
+    ]},
+  { en:'Ser, estar and -ar verbs', es:'Ser y estar', intro:['Ahora: ser, estar y los verbos en -ar.','Now: ser, estar and -ar verbs.'],
+    board:['ser: soy, eres, es, somos','estar: estoy, estás, está, estamos','hablar: hablo, hablas, habla, hablamos'],
+    steps:[
+      {teach:'Ser es para quién eres: yo soy, tú eres, él es.', en:'Ser (to be) is for who or what you are: yo soy, tú eres, él/ella es.', pron:'soy → SOY, eres → EH-res'},
+      {type:'text', es:'Completa: Yo ___ Leo.', en:'Complete: I ___ Leo. (am)', ok:['soy'], exact:true, why:'Yo soy Leo.', pron:'soy → SOY', hint:'Identity uses ser.',
+        wrong:{estoy:'Estar is for feelings and places. For who you are, use ser: soy.', es:'Es is for él or ella. With yo it’s soy.', eres:'Eres is for tú. With yo it’s soy.', ser:'That’s the infinitive. Conjugate it for yo: soy.'},
+        more:'<b>Ser</b> defines: name, nationality, job, personality. <b>Estar</b> describes states and places: feelings, health, location. If it answers "what is it?", use ser; "how or where is it right now?", use estar.'},
+      {teach:'Estar es para cómo y dónde estás.', en:'Estar is for how you feel and where you are: estoy cansado, estoy en clase.', pron:'estoy → es-TOY'},
+      {type:'choice', es:'María ___ contenta hoy.', en:'María ___ happy today.', opts:['es','está'], ok:'está', why:'Está: es cómo se siente hoy.', whyEn:'A mood today is a temporary state, so estar: está.', pron:'contenta → kon-TEN-ta',
+        more:'Feelings that can change use <b>estar</b>: está contenta, está triste. <b>Es alegre</b> means she is a cheerful person in general.'},
+      {type:'choice', es:'Madrid ___ en España.', en:'Madrid ___ in Spain.', opts:['es','está'], ok:'está', why:'Está: para lugares usamos estar.', whyEn:'Location uses estar, even for things that never move.', pron:'España → es-PAH-nya',
+        more:'Location always takes <b>estar</b>: Madrid está en España, el libro está en la mesa. Where an <b>event</b> happens is the exception: La fiesta es en mi casa.'},
+      {teach:'Los verbos en -ar: hablo, hablas, habla, hablamos.', en:'-ar verbs drop -ar and add -o (yo), -as (tú), -a (él/ella), -amos (nosotros).', pron:'hablamos → ah-BLAH-mos'},
+      {type:'text', es:'Completa: Tú ___ muy bien. (hablar)', en:'Complete: You speak very well. (hablar)', ok:['hablas'], exact:true, why:'Tú hablas muy bien.', pron:'hablas → AH-blas', hint:'The tú ending is -as.',
+        wrong:{hablo:'Hablo is for yo. For tú the ending is -as: hablas.', habla:'Habla is for él or ella. For tú: hablas.', hablar:'That’s the infinitive. Conjugate it for tú: hablas.', hablamos:'Hablamos is for nosotros. For tú: hablas.'},
+        more:'Stem <b>habl-</b> + ending: habl<b>o</b>, habl<b>as</b>, habl<b>a</b>, habl<b>amos</b>, habl<b>áis</b>, habl<b>an</b>. Most -ar verbs follow it: estudiar, escuchar, trabajar.'},
+      {type:'text', es:'Traduce: «We speak Spanish.»', en:'Translate: "We speak Spanish."', ok:['hablamos español','nosotros hablamos español'], exact:true, why:'Hablamos español.', pron:'español → es-pah-NYOL', hint:'Nosotros ends in -amos. Español needs its ñ.',
+        wrong:{'hablo espanol':'Hablo is I speak. We speak is hablamos.','nosotros habla espanol':'With nosotros the verb ends in -amos: hablamos.','hablamos el espanol':'No article needed after hablar: hablamos español.'},
+        more:'The ending already says who, so <b>nosotros</b> is optional. Languages take <b>no capital letter</b> in Spanish, and español needs its <b>ñ</b>.'}
+    ]},
+  { en:'Saying no and asking questions', es:'No y las preguntas', intro:['Ahora: decir que no y hacer preguntas.','Now: saying no and asking questions.'],
+    board:['no + verbo → No hablo francés.','¿Qué?  ¿Dónde?  ¿Cómo?','¿Cómo te llamas? → Me llamo Leo.'],
+    steps:[
+      {teach:'Para decir que no, pon «no» delante del verbo.', en:'To make a sentence negative, put no in front of the verb: No hablo francés.', pron:'francés → fran-THES'},
+      {type:'text', es:'Traduce: «I don\'t speak French.»', en:'Translate: "I don\'t speak French."', ok:['no hablo francés','yo no hablo francés'], exact:true, why:'No hablo francés.', pron:'francés → fran-THES', hint:'No goes directly before the verb.',
+        wrong:{'hablo no frances':'No goes before the verb: no hablo.','no hablo el frances':'No article after hablar: no hablo francés.','yo hablo no frances':'No goes before the verb: yo no hablo.','no habla frances':'Habla is he/she. For I, use hablo.'},
+        more:'Spanish has no word for "don\'t". Put <b>no</b> in front of the verb. Answering a question you often say it twice: ¿Hablas francés? <b>No, no</b> hablo francés.'},
+      {teach:'¿Qué? ¿Dónde? ¿Cómo? Siempre llevan tilde.', en:'Question words: ¿Qué? (what), ¿Dónde? (where), ¿Cómo? (how). They always carry an accent.', pron:'dónde → DON-deh'},
+      {type:'choice', es:'¿___ está Madrid? — Está en España.', en:'___ is Madrid? It\'s in Spain.', opts:['Qué','Dónde','Cómo'], ok:'Dónde', why:'¿Dónde? pregunta por un lugar.', whyEn:'The answer is a place, so the question word is dónde (where).', pron:'dónde → DON-deh',
+        more:'A <b>place</b> → ¿Dónde?, a <b>thing</b> → ¿Qué?, a <b>way or state</b> → ¿Cómo?. Dónde goes with <b>estar</b>, because location uses estar.'},
+      {type:'choice', es:'¿___ te llamas? — Me llamo Leo.', en:'What is your name? Pick the question word.', opts:['Qué','Cómo','Dónde'], ok:'Cómo', why:'¿Cómo te llamas?', whyEn:'Spanish asks "how do you call yourself?", so it\'s cómo, not qué.', pron:'te llamas → teh YAH-mas',
+        more:'<b>¿Cómo te llamas?</b> is literally "How do you call yourself?", which is why the answer is <b>Me llamo…</b>. To an adult: ¿Cómo se llama?'},
+      {type:'text', es:'Preséntate: «My name is Leo.»', en:'Introduce yourself: "My name is Leo."', ok:['me llamo leo','mi nombre es leo','soy leo'], exact:true, why:'Me llamo Leo.', pron:'me llamo → meh YAH-mo', hint:'Use llamarse, which is reflexive: me llamo.',
+        wrong:{'mi llamo leo':'It’s me llamo (the reflexive me), not mi.','yo llamo leo':'Llamarse is reflexive: me llamo.','llamo leo':'Don’t forget the me: me llamo Leo.'},
+        more:'<b>Llamarse</b> is reflexive, so it needs a pronoun: <b>me</b> llamo, <b>te</b> llamas, <b>se</b> llama. <b>Mi</b> means "my", which is why "mi llamo" is wrong.'}
+    ]},
+  { en:'Classroom instructions', es:'Instrucciones', roam:true, intro:['Por último: escucha y haz lo que digo.','Finally: listen and do what I say.'],
+    board:['levántate, siéntate','ve a…, coge…, dame…','pon… en…'],
+    steps:[
+      {type:'task', es:'Levántate, por favor.', en:'Stand up, please.', why:'Levántate: stand up.', pron:'levántate → leh-BAN-ta-teh', check:() => !seated,
+        more:'<b>Levántate</b> is the tú command of <b>levantarse</b> (to get up). With commands the pronoun goes on the end: levanta + <b>te</b>. The accent keeps the stress on BAN.'},
+      {type:'task', es:'Ve a la pizarra.', en:'Go to the board.', why:'Ve a la pizarra: go to the board.', pron:'pizarra → pee-THA-rra (rolled rr)', check:() => pos.z < -4.4 && Math.abs(pos.x) < 4,
+        more:'<b>Ve</b> is the irregular tú command of <b>ir</b> (to go). <b>A la</b> means "to the". With a masculine noun, a + el becomes <b>al</b>: ve al pasillo (go to the corridor).'},
+      {type:'task', es:'Coge la tiza blanca.', en:'Pick up the white chalk.', want:['chalk'], why:'La tiza blanca: the white chalk.', pron:'coge → KOH-heh, tiza → TEE-tha', check:() => holding('chalk'),
+        more:'<b>Coge</b> is the tú command of <b>coger</b> (to pick up, take). <b>Blanca</b> goes after the noun and is feminine because <b>la tiza</b> is feminine. The chalk tray is under the board.'},
+      {type:'task', es:'Dame la tiza, por favor.', en:'Give me the chalk, please. Walk up to me.', why:'Dame: give me.', pron:'dame → DAH-meh', check:() => holding('chalk') && nearTeacher(2.1),
+        done:() => { if(held) teacherTakes(held, -2.2, 1.23, -6.8); }, need:'Hold the white chalk and walk up to her.',
+        more:'<b>Dame</b> = <b>da</b> (give!) + <b>me</b> (to me). Spanish attaches pronouns to the end of positive commands: dame, dime (tell me), ayúdame (help me).'},
+      {type:'task', es:'Ahora coge una manzana roja.', en:'Now pick up a red apple. They\'re on my desk.', want:['apple'], why:'Una manzana roja: a red apple.', pron:'manzana → man-THAH-na, roja → ROH-ha', check:() => holding('apple'),
+        more:'<b>Una</b> is "a" for feminine nouns; <b>un</b> for masculine (un lápiz). The colour agrees: una manzana <b>roja</b>, una manzana <b>verde</b>.'},
+      {type:'task', es:'Pon la manzana en tu mesa.', en:'Put the apple on your desk. Look at your desk and press F.', why:'Pon la manzana en tu mesa: put the apple on your desk.', pron:'pon → PON, mesa → MEH-sa', check:() => apples().some(onMyDesk),
+        need:'Carry the red apple to your desk, look at it and press F (or tap Put down).',
+        more:'<b>Pon</b> is the irregular tú command of <b>poner</b> (to put). <b>En</b> covers "in", "on" and "at": en la mesa, en la clase. <b>Tu</b> (no accent) means "your"; <b>tú</b> with an accent means "you".'},
+      {type:'task', es:'Siéntate, por favor.', en:'Sit down, please.', why:'Siéntate: sit down.', pron:'siéntate → SYEN-ta-teh', check:() => seated,
+        more:'<b>Siéntate</b> comes from <b>sentarse</b>, a stem-changing verb (e → ie), so it\'s siént- not sent-. The te on the end makes it reflexive: sit yourself down.'}
+    ]}
+]},
+{ id:'l2', title:'Lección 2: Números y familia', en:'Numbers, hay, tener and age, family and possessives, more instructions', units:[
+  { en:'Numbers and hay', es:'Los números', intro:['Hoy: los números.','Today: numbers.'],
+    board:['uno, dos, tres, cuatro, cinco','seis, siete, ocho, nueve, diez','hay → hay tres ventanas'],
+    steps:[
+      {teach:'Uno, dos, tres, cuatro, cinco.', en:'One, two, three, four, five.', pron:'cuatro → KWA-tro, cinco → THEEN-ko'},
+      {teach:'Seis, siete, ocho, nueve, diez.', en:'Six, seven, eight, nine, ten.', pron:'siete → SYEH-teh, nueve → NWEH-beh, diez → DYETH'},
+      {type:'choice', es:'¿Cuánto es tres más cuatro?', en:'What is three plus four?', opts:['seis','siete','ocho'], ok:'siete', why:'Tres más cuatro son siete.', whyEn:'3 + 4 = 7: siete.', pron:'más → MAS',
+        more:'<b>Más</b> is plus, <b>menos</b> is minus and <b>son</b> is equals: tres más cuatro <b>son</b> siete. Don\'t confuse <b>más</b> (more, plus) with <b>mas</b> without an accent, an old word for "but".'},
+      {type:'text', es:'Escribe el número 8 en letras.', en:'Write the number 8 in words.', ok:['ocho'], exact:true, why:'Ocho.', pron:'ocho → OH-cho', hint:'It sounds like "oh-cho".',
+        more:'The CH in <b>ocho</b> sounds like English "ch" in church. Numbers 1 to 10 are worth learning cold: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez.'},
+      {teach:'Hay significa «there is» o «there are».', en:'Hay means there is or there are. It never changes.', pron:'hay → AY (the H is silent)'},
+      {type:'text', es:'Mira la clase. ¿Cuántas ventanas hay?', en:'Look around the room. How many windows are there?', ok:['tres','hay tres','hay tres ventanas'], why:'Hay tres ventanas.', pron:'ventanas → ben-TAH-nas', hint:'Stand up or turn to the left wall and count.',
+        more:'<b>¿Cuántos? / ¿Cuántas?</b> (how many) agrees with the noun: ¿cuánt<b>as</b> ventanas? because ventana is feminine; ¿cuánt<b>os</b> libros? because libro is masculine. Answer with <b>hay</b> + number.'}
+    ]},
+  { en:'Tener and age', es:'Tener', intro:['Ahora: el verbo tener.','Now: the verb tener.'],
+    board:['tener: tengo, tienes, tiene, tenemos','Tengo un lápiz.','Tengo trece años.'],
+    steps:[
+      {teach:'Tener significa «to have».', en:'Tener means to have: tengo, tienes, tiene, tenemos.', pron:'tengo → TEN-go, tienes → TYEH-nes'},
+      {type:'text', es:'Completa: Yo ___ un lápiz. (tener)', en:'Complete: I ___ a pencil. (tener)', ok:['tengo'], exact:true, why:'Yo tengo un lápiz.', pron:'tengo → TEN-go', hint:'Tener is irregular for yo: it ends in -go.',
+        wrong:{tiene:'Tiene is for él or ella. For yo: tengo.', tienes:'Tienes is for tú. For yo: tengo.', tener:'That’s the infinitive. For yo: tengo.', teno:'Tener is irregular: tengo, with a g.'},
+        more:'<b>Tener</b> is irregular: yo <b>tengo</b> (a -go verb, like hago and pongo), and the e changes to ie in tú <b>tienes</b> and él <b>tiene</b>, but not in nosotros <b>tenemos</b>.'},
+      {teach:'Para la edad usamos tener: tengo trece años.', en:'For age Spanish uses tener, not ser: tengo trece años is literally "I have thirteen years".', pron:'años → AH-nyos'},
+      {type:'choice', es:'Mi hermana ___ diez años.', en:'My sister is ten.', opts:['es','está','tiene'], ok:'tiene', why:'Mi hermana tiene diez años.', whyEn:'Age uses tener: tiene diez años.', pron:'hermana → er-MAH-na',
+        more:'English says "is ten", Spanish says <b>has ten years</b>. So never <i>es diez años</i>. Keep the <b>ñ</b> in años: without it the word means something very different.'},
+      {type:'text', es:'Traduce: «I am eleven.» (once = 11)', en:'Translate: "I am eleven." (once = 11)', ok:['tengo once años','yo tengo once años'], exact:true, why:'Tengo once años.', pron:'once → ON-theh', hint:'Age uses tener, and add años.',
+        wrong:{'soy once':'Age uses tener, not ser: tengo once años.','soy once anos':'Age uses tener, not ser: tengo once años.','tengo once':'Nearly: add años at the end.','estoy once anos':'Age uses tener: tengo once años.'},
+        more:'Pattern: <b>tener + number + años</b>. ¿Cuántos años tienes? (How old are you?) → Tengo once años.'}
+    ]},
+  { en:'Family and possessives', es:'La familia', intro:['Ahora: la familia.','Now: the family.'],
+    board:['el padre, la madre','el hermano, la hermana','mi hermano → mis hermanos'],
+    steps:[
+      {teach:'El padre, la madre, el hermano, la hermana.', en:'Father, mother, brother, sister.', pron:'hermano → er-MAH-no (silent H)'},
+      {teach:'Mi y tu solo cambian en plural: mis hermanos.', en:'Mi (my) and tu (your) don\'t change for gender, only for plural: mi hermano, mis hermanos.'},
+      {type:'choice', es:'___ hermanas se llaman Ana y Eva.', en:'___ sisters are called Ana and Eva. (my)', opts:['Mi','Mis'], ok:'Mis', why:'Mis hermanas: plural.', whyEn:'Hermanas is plural, so my becomes mis.', pron:'hermanas → er-MAH-nas',
+        more:'<b>Mi / mis</b> and <b>tu / tus</b> match the number of things owned, not the owner: mi hermana, <b>mis</b> hermanas. Only nuestro (our) changes for gender too: nuestra madre.'},
+      {type:'text', es:'Traduce: «my mother».', en:'Translate: "my mother".', ok:['mi madre','mi mamá'], exact:true, why:'Mi madre.', pron:'madre → MAH-dreh', hint:'Mi + madre.',
+        wrong:{'mis madre':'One mother, so mi (not mis).','la mi madre':'No article with possessives: mi madre.','me madre':'Me means "me". My is mi.'},
+        more:'Spanish never puts an article before mi/tu: <b>mi madre</b>, not la mi madre. <b>Mamá</b> (mum) needs its accent; without it, mama means something else.'},
+      {type:'choice', es:'El padre de tu padre es tu…', en:'Your father\'s father is your…', opts:['tío','abuelo','primo'], ok:'abuelo', why:'Es tu abuelo.', whyEn:'Abuelo is grandfather. Tío is uncle; primo is cousin.', pron:'abuelo → ah-BWEH-lo',
+        more:'Family words usually have -o and -a forms: abuel<b>o</b>/abuel<b>a</b>, tí<b>o</b>/tí<b>a</b>, prim<b>o</b>/prim<b>a</b>. The masculine plural covers mixed groups: <b>mis abuelos</b> means my grandparents.'}
+    ]},
+  { en:'Around the classroom', es:'En la clase', roam:true, intro:['Por último: escucha y haz lo que digo.','Finally: listen and do what I say.'],
+    board:['ve a la ventana','ve a la puerta','dámela → give it to me'],
+    steps:[
+      {type:'task', es:'Levántate.', en:'Stand up.', why:'Levántate.', pron:'levántate → leh-BAN-ta-teh', check:() => !seated, more:'Command of levantarse, with the reflexive te on the end.'},
+      {type:'task', es:'Ve a la ventana.', en:'Go to the window.', why:'La ventana: the window.', pron:'ventana → ben-TAH-na', check:() => pos.x < -6.2,
+        more:'<b>La ventana</b> is feminine. The windows are on the left wall. Ve is the irregular command of ir.'},
+      {type:'task', es:'Ahora ve a la puerta.', en:'Now go to the door.', why:'La puerta: the door.', pron:'puerta → PWER-ta', check:() => near(6, 6.3, 1.8),
+        more:'<b>La puerta</b> is at the back of the room. The UE sounds like "weh": PWER-ta.'},
+      {type:'task', es:'Coge una goma.', en:'Pick up a rubber.', want:['rubber'], why:'Una goma: a rubber.', pron:'goma → GOH-ma', check:() => holding('rubber'),
+        more:'In Spain a rubber is <b>la goma</b> (de borrar). In Latin America you\'ll also hear <b>el borrador</b>.'},
+      {type:'task', es:'Dámela, por favor.', en:'Give it to me, please. Walk up to me.', why:'Dámela: give it to me.', pron:'dámela → DAH-meh-la', check:() => holding('rubber') && nearTeacher(2.1),
+        done:() => { if(held) teacherTakes(held, 3.0, .895, -4.5); }, need:'Hold the rubber and walk up to her.',
+        more:'<b>Dámela</b> = da + <b>me</b> (to me) + <b>la</b> (it, because la goma is feminine). Two pronouns go on the end, and the accent keeps the stress on DA.'},
+      {type:'task', es:'Siéntate, por favor.', en:'Sit down, please.', why:'Siéntate.', pron:'siéntate → SYEN-ta-teh', check:() => seated, more:'Command of sentarse (e → ie), with the reflexive te.'}
+    ]}
+]}
+];
+let lessonIdx = 0, units = LESSONS[0].units;
+const countQs = us => us.reduce((n,u) => n + u.steps.filter(s => s.type).length, 0);
+total = countQs(units);
+$('total').textContent = total;
+const praise = ['¡Muy bien!','¡Excelente!','¡Perfecto!','¡Correcto!','¡Fenomenal!','¡Genial!'];
+
+// saved progress
+const SAVE = 'clase-es-v1';
+function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE)) || {}; }catch(e){ return {}; } }
+function saveResult(r){
+  try{
+    const s = loadSave(), prev = s[r.id] || {};
+    s[r.id] = { best: Math.max(prev.best || 0, r.score), total: r.total, stars: Math.max(prev.stars || 0, r.stars), done: (prev.done || 0) + (r.finished ? 1 : 0), plays: (prev.plays || 0) + 1 };
+    localStorage.setItem(SAVE, JSON.stringify(s));
+  }catch(e){}
+}
+
+// chalkboard per unit
+function drawUnitBoard(u){
+  const g = board.c.getContext('2d'), w=1400, h=520;
+  g.fillStyle='#2f4b3d'; g.fillRect(0,0,w,h);
+  for(let i=0;i<30;i++){ g.fillStyle='rgba(255,255,255,.025)'; g.beginPath(); g.ellipse((i*397)%w,(i*151)%h,140,40,i,0,7); g.fill(); }
+  const chalk='rgba(242,240,228,.93)', tints=['#ffe36e','#79c0ff','#ff9ec2'];
+  g.fillStyle=chalk; g.textBaseline='alphabetic';
+  g.font='600 40px Caveat, cursive'; g.textAlign='left'; g.fillText('jueves, 24 de septiembre',50,64);
+  g.font='600 92px Caveat, cursive'; g.textAlign='center'; g.fillText(u.es,w/2,150);
+  g.strokeStyle=chalk; g.lineWidth=5; g.beginPath(); g.moveTo(w/2-260,170); g.quadraticCurveTo(w/2,182,w/2+260,166); g.stroke();
+  g.font='600 62px Caveat, cursive';
+  u.board.forEach((line,i) => {
+    const y = 265 + i*95, m = line.match(/^(.*?)( → |: )(.*)$/);
+    if(!m){ g.fillStyle=chalk; g.textAlign='center'; g.fillText(line,w/2,y); return; }
+    const a = m[1], sep = m[2], b = m[3], full = g.measureText(line).width; let x = w/2 - full/2;
+    g.textAlign='left'; g.fillStyle=tints[i%3]; g.fillText(a,x,y); x += g.measureText(a).width;
+    g.fillStyle=chalk; g.fillText(sep + b, x, y);
+  });
+  board.t.needsUpdate = true;
+}
+
+// notebook helpers
+function note(q, pron){
+  $q.textContent = q || '\u00a0';
+  if(pron){ $pron.textContent = 'Pronounce: ' + pron; pronSpeak = pron.split(',').map(p => p.split('→')[0].trim()).join(', '); $pronRow.hidden = false; }
+  else $pronRow.hidden = true;
+}
+function say(spk, es, en, ms, tint){
+  ms = ms || Math.max(2600, Math.min(8000, 1500 + es.length*55 + en.length*22));
+  speaker = spk; talkUntil = now + Math.min(ms/1000, 3); speakEnd = now + ms/1000;
+  const bub = spk < 0 ? tBubble : sBubble, ask = (spk < 0 ? 'Profesora García: ' : students[spk].name + ': ') + en;
+  last = {b:bub, es, tint, ask};
+  if(now >= scoldUntil){ drawBubble(bub, es, tint); $ask.textContent = ask; }
+  speak(es);
+  return sleep(ms);
+}
+
+// answers
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¡!¿?.,;:"'«»]/g,' ').replace(/\s+/g,' ').trim();
+const keepAcc = s => s.normalize('NFC').toLowerCase().replace(/[¡!¿?.,;:"'«»]/g,' ').replace(/\s+/g,' ').trim();
+function check(input, q, spoken){
+  const n = norm(input);
+  const match = o => q.exact ? n === norm(o) : (' '+n+' ').includes(' '+norm(o)+' ');
+  if(q.ok.find(match)){
+    const notes = [];
+    if(!spoken){
+      if(!q.ok.some(o => keepAcc(o) === keepAcc(input) || (!q.exact && (' '+keepAcc(input)+' ').includes(' '+keepAcc(o)+' ')))) notes.push('watch the accents and ñ: ' + q.why.replace(/[¡!¿?.]/g,'').trim());
+      if(q.punct){ const t = input.trim(); if(!t.startsWith('¿') || !t.endsWith('?')) notes.push('a question needs ¿ at the start and ? at the end'); }
+    }
+    return {ok:true, note: notes.join(', and ')};
+  }
+  const tip = q.wrong ? Object.entries(q.wrong).find(([k]) => norm(k) === n) : null;
+  return {ok:false, tip: tip ? tip[1] : null};
+}
+
+let resolveAnswer = null, choiceMode = false, taskMode = false, spokenAnswer = false;
+const $taskbox = $('taskbox'), $next = $('next'), $mic = $('mic');
+$form.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $ans.value.trim();
+  if(!v || !resolveAnswer || choiceMode || taskMode) return;
+  const r = resolveAnswer; resolveAnswer = null; r(v); refreshUI();
+});
+function waitForAnswer(q, keepFb){
+  if(!keepFb){ $fb.textContent = ''; $fb.className = 'fb'; } $ans.value = ''; spokenAnswer = false;
+  choiceMode = q.type === 'choice'; taskMode = q.type === 'task';
+  $form.hidden = choiceMode || taskMode; $keysRow.hidden = choiceMode || taskMode; $choices.innerHTML = '';
+  $taskbox.hidden = !taskMode; $taskbox.textContent = taskMode ? '▸ Do it in the classroom' + (q.need ? ': ' + q.need : '.') : '';
+  $mic.hidden = !(SR && q.type === 'text');
+  const p = new Promise(r => resolveAnswer = r);
+  if(choiceMode) q.opts.forEach(o => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+    b.addEventListener('click', () => { if(!resolveAnswer || !seated) return; const r = resolveAnswer; resolveAnswer = null; r(o); refreshUI(); });
+    $choices.appendChild(b);
+  });
+  refreshUI();
+  if(q.type === 'text' && seated && finePointer) $ans.focus({preventScroll:true});
+  return p;
+}
+
+// speaking answers (Chrome and Edge)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$mic.addEventListener('click', () => {
+  if(!SR || !resolveAnswer) return;
+  if(rec){ rec.stop(); return; }
+  try{
+    rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = false; rec.maxAlternatives = 3;
+    $mic.classList.add('rec'); $mic.textContent = '● Listening…';
+    rec.onresult = e => {
+      const alts = Array.from(e.results[0]).map(a => a.transcript.trim());
+      const q = pendingQ && pendingQ.q;
+      const good = q ? alts.find(a => check(a, q, true).ok) : null;
+      $ans.value = good || alts[0] || '';
+      spokenAnswer = true;
+      setTimeout(() => { if(resolveAnswer && $ans.value){ const r = resolveAnswer; resolveAnswer = null; r($ans.value); refreshUI(); } }, 350);
+    };
+    rec.onerror = e => { $fb.className = 'fb bad'; $fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? "The microphone isn't available here. Type your answer instead." : "Didn't catch that. Try again or type it."; };
+    rec.onend = () => { rec = null; $mic.classList.remove('rec'); $mic.textContent = '🎤 Speak'; };
+    rec.start();
+  }catch(e){ rec = null; $mic.hidden = true; }
+});
+
+// continue button for teaching lines
+let resolveNext = null;
+function waitNext(){ $next.hidden = false; return new Promise(r => resolveNext = r); }
+function doNext(){ if(!resolveNext) return; const r = resolveNext; resolveNext = null; $next.hidden = true; r(); }
+$next.addEventListener('click', doNext);
+addEventListener('keydown', e => {
+  if(!resolveNext || document.activeElement === $ans) return;
+  if(e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); doNext(); }
+});
+
+// fold the notebook
+const $fold = $('fold');
+function setFold(mini){ $book.classList.toggle('mini', mini); $fold.textContent = mini ? 'Open' : 'Fold'; $fold.setAttribute('aria-expanded', String(!mini)); }
+$fold.addEventListener('click', () => setFold(!$book.classList.contains('mini')));
+addEventListener('keydown', e => { if(e.code === 'KeyN' && document.activeElement !== $ans && started) setFold(!$book.classList.contains('mini')); });
+
+// English translation after 20 seconds
+const SKIP = '\u0000skip', DONE = '\u0000done';
+const EN_DELAY = 20;
+const rt = () => performance.now()/1000;
+let pendingQ = null;
+function askLine(){
+  if(!pendingQ) return '';
+  if(pendingQ.revealed) return 'Profesora García: ' + pendingQ.q.en;
+  const left = Math.max(0, Math.ceil(EN_DELAY - (rt() - pendingQ.t)));
+  return 'Profesora García asks you. English translation in ' + left + 's…';
+}
+function transient(es, ms, tint){
+  const pq = pendingQ;
+  speaker = -1; talkUntil = now + Math.min(ms/1000, 2.2); speakEnd = now + ms/1000;
+  if(now >= scoldUntil) drawBubble(tBubble, es, tint); speak(es);
+  setTimeout(() => { if(pendingQ && pendingQ === pq && now >= scoldUntil) drawBubble(tBubble, pq.q.es); }, ms);
+}
+function forgive(){
+  if(told > 0 && !gameOver){ told--; renderMeter(); sfx('forgive'); return ' One telling-off forgiven.'; }
+  return '';
+}
+
+// streaks, stars, helper passes
+let streak = 0, stars = 0, passes = 0, bestStreak = 0;
+const starGroup = new THREE.Group(); scene.add(starGroup);
+function addStarSticker(){
+  const [x0,x1,z0,z1] = surfaces[PLAYER], n = stars - 1;
+  const g = new THREE.Group(); g.position.set(x1 - .08 - (n % 5)*.12, .845, z1 - .06 - Math.floor(n/5)*.12);
+  const m = new THREE.MeshBasicMaterial({color:0xffc928});
+  const a = new THREE.Mesh(new THREE.BoxGeometry(.08,.006,.08), m), b = a.clone(); b.rotation.y = Math.PI/4;
+  g.add(a); g.add(b); starGroup.add(g);
+}
+function renderLoot(){
+  $('stars').textContent = '★ ' + stars;
+  $('streak').textContent = streak >= 2 ? '🔥 ' + streak : '';
+  $('passes').textContent = passes ? '🎫 ' + passes : '';
+}
+function reward(fast, name){
+  streak += fast ? 2 : 1; bestStreak = Math.max(bestStreak, streak);
+  let extra = '';
+  if(Math.floor(streak/3) > Math.floor((streak - (fast?2:1))/3)){ stars++; addStarSticker(); sfx('star'); toast('★ Gold star! ' + streak + ' in a row'); extra += ' ★ Gold star for your desk.'; }
+  if(Math.floor(streak/5) > Math.floor((streak - (fast?2:1))/5)){ passes++; toast('🎫 Class helper: your next telling-off is let off'); extra += ' 🎫 You\'re class helper: one free pass.'; }
+  renderLoot();
+  return (fast ? ' ⚡ Faster than ' + name + '!' : '') + extra;
+}
+function breakStreak(){ streak = 0; renderLoot(); }
+
+// review queue and report card
+let missed = [], report = [], reviewing = false, skipped = 0, curQ = null;
+const $more = $('more'), $tools = $('tools'), $explain = $('explain'), $skip = $('skip');
+function setTools(q, keepMore){
+  curQ = q; $tools.hidden = !q;
+  if(!keepMore){ $more.hidden = true; $more.innerHTML = ''; $explain.textContent = 'Explain more'; $explain.setAttribute('aria-expanded','false'); }
+}
+$explain.addEventListener('click', () => {
+  if(!curQ) return;
+  const open = $more.hidden;
+  $more.hidden = !open; $explain.setAttribute('aria-expanded', String(open));
+  $explain.textContent = open ? 'Hide explanation' : 'Explain more';
+  if(open){ $more.innerHTML = curQ.more || curQ.whyEn || curQ.hint || ''; if(teacherIdle()) transient('Buena pregunta. Mira tu cuaderno.', 2200); }
+});
+$skip.addEventListener('click', () => { if(!resolveAnswer) return; const r = resolveAnswer; resolveAnswer = null; r(SKIP); refreshUI(); });
+const teacherIdle = () => now > speakEnd && now > scoldUntil;
+
+let eager = -1, eagerAt = 0;
+const eagerPool = [0,2,3,7,8,10];
+async function ask(q, qi, ui){
+  focusMe = q.type !== 'task'; note(q.es, q.pron); setTools(q);
+  pendingQ = {q, t: rt(), revealed: false};
+  await say(-1, q.es, '', Math.max(2200, 1400 + q.es.length*45));
+  last.ask = ''; $ask.textContent = askLine();
+  const rival = eagerPool[qi % eagerPool.length];
+  eager = -1; eagerAt = q.type === 'task' || reviewing ? 1e12 : rt() + 10; pendingQ.rival = rival;
+  let tries = 0, result = 'wrong';
+  while(true){
+    const a = await waitForAnswer(q, tries > 0);
+    const fast = q.type !== 'task' && eagerAt < 1e11 && rt() < eagerAt && tries === 0 && !reviewing;
+    eager = -1; eagerAt = 1e12;
+    if(a === SKIP){
+      pendingQ = null; setTools(null); skipped++; breakStreak(); sfx('wrong');
+      $choices.innerHTML = '';
+      const ans = q.type === 'choice' ? q.ok : q.why;
+      $fb.className='fb bad'; $fb.textContent = 'Skipped. ' + (q.type === 'task' ? 'The instruction meant: ' + q.en : 'The answer is: ' + ans + (q.whyEn ? '. ' + q.whyEn : ''));
+      await say(-1, q.type === 'task' ? 'Vale, no pasa nada.' : 'Vale. ' + q.why, 'Okay. ' + (q.type === 'task' ? q.en : 'The answer is: ' + ans), 0);
+      result = 'skipped'; break;
+    }
+    const good = q.type === 'task' ? a === DONE : q.type === 'choice' ? a === q.ok : check(a, q, spokenAnswer).ok;
+    if(q.type !== 'task'){ raiseMe = now + 1.6; await sleep(650); }
+    const pr = praise[qi % praise.length];
+    if(good){
+      pendingQ = null; setTools(null); $choices.innerHTML = ''; score += reviewing ? 0 : 1; $score.textContent = score; sfx(q.type === 'task' ? 'task' : 'right');
+      if(q.done) q.done();
+      const r = q.type === 'text' ? check(a, q, spokenAnswer) : {note:''};
+      const bonus = reward(fast, students[rival].name);
+      if(fast){ ouchIdx = rival; ouchUntil = now + 1.6; drawBubble(sBubble, '¡Jo! Iba a decirlo yo…', '#eef0f4'); }
+      $fb.className='fb good';
+      $fb.textContent = '✓ ' + (q.type === 'task' ? q.why : q.type === 'choice' ? a + '. ' + q.whyEn : a + (r.note ? '. Correct, but ' + r.note + '.' : '')) + forgive() + bonus;
+      await say(-1, pr + ' ' + (q.type === 'task' ? '' : q.why) + (r.note ? ' Ojo con la escritura.' : ''), 'Correct!', 0, '#e6f6ea');
+      result = tries === 0 ? 'right' : 'retry'; break;
+    }
+    breakStreak(); sfx('wrong');
+    if(q.type === 'choice'){
+      pendingQ = null; setTools(null); $choices.innerHTML = '';
+      $fb.className='fb bad'; $fb.textContent='✗ ' + a + '. The answer is ' + q.ok + '. ' + q.whyEn;
+      await say(-1, 'No. ' + q.why, 'Not quite. ' + q.whyEn, 0, '#fdeaea');
+      break;
+    }
+    const r = check(a, q, spokenAnswer);
+    if(tries === 0){
+      tries++;
+      const tip = r.tip || q.hint || 'Try again.';
+      $fb.className='fb bad'; $fb.textContent = '✗ ' + a + '. ' + tip + ' Try again.';
+      transient('Casi. Inténtalo otra vez.', 2600, '#fdeaea');
+      continue;
+    }
+    pendingQ = null; setTools(null);
+    $fb.className='fb bad'; $fb.textContent = '✗ ' + a + '. The answer is: ' + q.why + (r.tip ? ' ' + r.tip : '');
+    await say(-1, 'No pasa nada. Se dice: ' + q.why, 'No problem. The answer is: ' + q.why, 0, '#fdeaea');
+    break;
+  }
+  if(!reviewing){ report[ui].total++; if(result === 'right' || result === 'retry') report[ui].right++; else missed.push({q, ui}); }
+  else if(result === 'right' || result === 'retry') report[ui].fixed++;
+  focusMe = false; setTools(null); taskMode = false; $taskbox.hidden = true; $mic.hidden = true;
+  $form.hidden = false; $keysRow.hidden = false; choiceMode = false;
+  return result;
+}
+// tasks resolve themselves when the world matches the instruction
+function checkTask(){
+  if(!pendingQ || pendingQ.q.type !== 'task' || !resolveAnswer) return;
+  try{ if(pendingQ.q.check()){ const r = resolveAnswer; resolveAnswer = null; r(DONE); refreshUI(); } }catch(e){}
+}
+function wrongPick(it){
+  const q = pendingQ && pendingQ.q;
+  if(!q || !q.want || q.want.includes(it.kind)) return;
+  transient('No, eso es ' + it.name + '.', 2200, '#fdeaea');
+  $fb.className = 'fb bad'; $fb.textContent = 'That’s ' + it.name + ' (' + englishName[it.kind] + '). Listen again: ' + q.es;
+}
+
+async function teachStep(s){
+  $fb.textContent = ''; note(s.teach, s.pron); $form.hidden = true; $keysRow.hidden = true; $choices.innerHTML = '';
+  atBoard = true;
+  await say(-1, s.teach, s.en);
+  await waitNext();
+  atBoard = false; boardHold = now + .8;
+  setTimeout(() => { if(!gameOver && !seated && !roamOK && seesMe()) scold('standing'); }, 900);
+}
+async function lesson(){
+  const L = LESSONS[lessonIdx];
+  report = units.map(u => ({en:u.en, right:0, total:0, fixed:0}));
+  $form.hidden = true; $keysRow.hidden = true;
+  drawUnitBoard(units[0]);
+  await say(-1,'¡Buenos días, clase!','Good morning, class!',2600);
+  await say(4,'¡Buenos días, profesora!','Good morning, miss!',2400);
+  await say(-1,'Leo, escribe tus respuestas en el cuaderno.','Leo, write your answers in your notebook.',3000);
+  let qi = 0;
+  for(const [ui,u] of units.entries()){
+    drawUnitBoard(u); roamOK = !!u.roam;
+    $unit.textContent = 'Part ' + (ui+1) + ' of ' + units.length + ': ' + u.en;
+    note('\u00a0', null); $fb.textContent = '';
+    await say(-1, u.intro[0], u.intro[1], 2600);
+    for(const s of u.steps){
+      if(s.type) await ask(s, qi++, ui);
+      else await teachStep(s);
+    }
+  }
+  roamOK = false;
+  if(missed.length){
+    reviewing = true;
+    const rv = {es:'Repaso', en:'Review', board: missed.slice(0,3).map(m => m.q.why.replace(/[.]$/,''))};
+    drawUnitBoard(rv); $unit.textContent = 'Review: ' + missed.length + ' to fix';
+    await say(-1, 'Ahora repasamos lo que te ha costado.', "Now let's go over what you found hard.", 3000);
+    for(const m of missed.slice()){
+      roamOK = !!units[m.ui].roam;
+      if(m.q.type === 'task' && !m.q.check){ continue; }
+      await ask(m.q, qi++, m.ui);
+    }
+    reviewing = false; roamOK = false;
+  }
+  note('¡Fin de la clase!', null);
+  await say(-1, score >= total*.8 ? '¡Fin de la clase! ¡Muy buen trabajo, Leo!' : '¡Fin de la clase! Sigue practicando, Leo.', 'End of the lesson! You got ' + score + ' out of ' + total + '.', 3600);
+  saveResult({id:L.id, score, total, stars, finished:true});
+  showReport('¡Fin de la clase!', 'You got ' + score + ' of ' + total + ' right' + (skipped ? ', skipped ' + skipped : '') + '. Best streak: ' + bestStreak + '.');
+}
+function showReport(title, lead){
+  let html = '<table class="rep"><thead><tr><th>Topic</th><th>First time</th><th>Fixed in review</th></tr></thead><tbody>';
+  report.forEach(r => {
+    if(!r.total) return;
+    const pct = Math.round(r.right / r.total * 100);
+    html += '<tr><td>' + r.en + '</td><td>' + r.right + ' / ' + r.total + '<span class="bar" style="width:' + Math.max(4, pct*.5) + 'px"></span></td><td>' + (r.total - r.right ? r.fixed + ' / ' + (r.total - r.right) : '–') + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  $('report').innerHTML = report.some(r => r.total) ? html : '';
+  showEnd(title, lead, '★ ' + stars + ' stars. ' + (told ? 'Tellings-off at the end: ' + told + '.' : 'Behaviour: spotless.'));
+}
+function showEnd(t, p, s){ $('endT').textContent = t; $('endP').textContent = p; $('endS').textContent = s; $('end').hidden = false; if(document.pointerLockElement) document.exitPointerLock(); $('again').focus(); }
+$('again').addEventListener('click', () => location.reload());
+
+// ================= the corridor =================
+const CX = 40;
+(function buildCorridor(){
+  const lino = canvasTex(256,256,(g,w,h)=>{ for(let i=0;i<4;i++) for(let j=0;j<4;j++){ g.fillStyle=(i+j)%2?'#cfc7b3':'#bdb49e'; g.fillRect(i*64,j*64,64,64);} }).t;
+  lino.wrapS = lino.wrapT = THREE.RepeatWrapping; lino.repeat.set(2,12);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(4.2,24), new THREE.MeshLambertMaterial({map:lino}));
+  f.rotation.x = -Math.PI/2; f.position.set(CX,0,0); scene.add(f);
+  const B = c => new THREE.MeshBasicMaterial({color:c});
+  const cw = (w,x,z,ry,c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,3.2), B(c)); m.position.set(x,1.6,z); m.rotation.y = ry; scene.add(m); };
+  cw(24, CX-2.1, 0, Math.PI/2, '#d6ceba'); cw(24, CX+2.1, 0, -Math.PI/2, '#cdc5b1');
+  cw(4.2, CX, -12, 0, '#b9c7c3'); cw(4.2, CX, 12, Math.PI, '#b9c7c3');
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(4.2,24), B('#e9e7e0')); ceil.rotation.x = Math.PI/2; ceil.position.set(CX,3.2,0); scene.add(ceil);
+  box(.04,.2,24,'#9b8f78',CX-2.07,.1,0); box(.04,.2,24,'#9b8f78',CX+2.07,.1,0);
+  for(let z=-11.5; z<11.6; z+=.56){
+    const c = Math.round((z+11.5)/.56)%2 ? '#3d6fb6' : '#355f9e';
+    box(.46,1.9,.52,c,CX+1.84,.95,z); box(.02,.05,.3,'#274a7a',CX+1.6,1.65,z); box(.02,.05,.3,'#274a7a',CX+1.6,1.55,z); box(.03,.14,.03,'#d0d0d0',CX+1.6,1.05,z+.18);
+  }
+  const glassM = new THREE.MeshBasicMaterial({color:0xcfeaff});
+  [-8,-3,3.5,10].forEach(z => { box(.08,2.2,1.1,'#8b5e3c',CX-2.06,1.1,z); box(.09,.55,.4,glassM,CX-2.05,1.65,z); box(.1,.08,.08,'#d9c38a',CX-2.02,1.05,z+.4); });
+  const sign = canvasTex(512,160,(g,w,h)=>{ g.fillStyle='#1f2a30'; g.fillRect(0,0,w,h); g.fillStyle='#fff'; g.font='600 58px Lexend, sans-serif'; g.textAlign='center'; g.fillText('Español',w/2,72); g.font='36px Lexend, sans-serif'; g.fillText('Aula 3B',w/2,128); });
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(.8,.25), new THREE.MeshBasicMaterial({map:sign.t})); sm.position.set(CX-2.04,2.55,10); sm.rotation.y = Math.PI/2; scene.add(sm);
+  box(.05,1.2,2.2,'#c89a5b',CX-2.05,1.7,0.2);
+  [['#ffffff',-.6,1.9],['#ffe36e',.1,2],['#ff9ec2',.7,1.75],['#79c0ff',-.3,1.45],['#ffffff',.45,1.4]].forEach(([c,dz,y]) => box(.02,.34,.28,c,CX-2.02,y,.2+dz));
+  for(let z=-10; z<=10; z+=4) box(1.2,.04,.4,new THREE.MeshBasicMaterial({color:0xfffbea}),CX,3.18,z);
+  [-6,4].forEach(z => { const l = new THREE.PointLight(0xfff4de,.45,14); l.position.set(CX,3,z); scene.add(l); });
+})();
+// the headteacher
+const head_t = new THREE.Group(); head_t.position.set(CX,0,-3); head_t.scale.setScalar(1.06); scene.add(head_t);
+const hLegs = [-.14,.14].map(x=>{ const g=new THREE.Group(); g.position.set(x,.92,0); head_t.add(g); box(.22,.82,.26,'#2e323c',0,-.41,0,g); box(.24,.1,.34,'#111111',0,-.87,.04,g); return g; });
+box(.66,.8,.38,'#3b3f4a',0,1.3,0,head_t); box(.2,.55,.02,'#f4f4f0',0,1.42,.195,head_t); box(.08,.46,.025,'#7a1f2b',0,1.38,.2,head_t);
+const hArmL = arm(head_t,-.43,1.64,'#3b3f4a','#8d5524',.62), hArmR = arm(head_t,.43,1.64,'#3b3f4a','#8d5524',.62);
+const HT = head(head_t,1.98,'#8d5524','#b9b9b9',0,true);
+let htPhase = 'wait', hTalk = 0;
+
+// ---- the chase: grid flow-field around the desks
+const GS = .5, GX = 32, GZ = 28;               // cells over x -8..8, z -7..7
+const walk = new Uint8Array(GX*GZ);
+function cellFree(x, z){
+  if(x < -7.6 || x > 7.6 || z < -6.55 || z > 6.6) return false;
+  return !solids.some(([x0,x1,z0,z1]) => x > x0-.32 && x < x1+.32 && z > z0-.32 && z < z1+.32);
+}
+for(let i=0;i<GX;i++) for(let j=0;j<GZ;j++) walk[i*GZ+j] = cellFree(-8 + (i+.5)*GS, -7 + (j+.5)*GS) ? 1 : 0;
+const cellOf = (x,z) => [Math.max(0,Math.min(GX-1,Math.floor((x+8)/GS))), Math.max(0,Math.min(GZ-1,Math.floor((z+7)/GS)))];
+let field = new Int16Array(GX*GZ), fieldAt = -9;
+function buildField(){
+  field.fill(-1);
+  const [pi,pj] = cellOf(pos.x,pos.z), q = [[pi,pj]]; field[pi*GZ+pj] = 0;
+  for(let h=0; h<q.length; h++){
+    const [i,j] = q[h], d = field[i*GZ+j];
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const a = i+di, c = j+dj;
+      if(a<0||c<0||a>=GX||c>=GZ||!walk[a*GZ+c]||field[a*GZ+c]>=0) continue;
+      field[a*GZ+c] = d+1; q.push([a,c]);
+    }
+  }
+}
+let chaseT = 0, chaseLine = 0;
+const chaseLines = ['Leo! Stop right there!','Come here this instant!',"There's no point running, Leo!",'Walk. Towards. Me.','LEO!'];
+function startChase(){
+  if(gameOver) return;
+  gameOver = true; resolveAnswer = null; pendingQ = null; focusMe = false;
+  if(held){ held.state = 'fly'; held.vel.set(0,0,0); held = null; }
+  scoldUntil = now + 99; talkUntil = now + 2.4;
+  const es = '¡Se acabó, Leo! Voy a llamar a la directora.';
+  drawBubble(tBubble, es, '#ffb8aa'); speak(es);
+  $told.textContent = 'Headteacher called';
+  if(seated){ seated = false; me.body.visible = false; pos.set(seatEye.x + 1.0, 1.72, seatEye.z - .3); }
+  refreshUI();
+  $hint.textContent = "That's it, Leo! I'm calling the headteacher.";
+  setTimeout(() => {
+    mode = 'chase'; chaseT = 0; chaseLine = 0;
+    head_t.position.set(6, 0, 6.3); head_t.rotation.y = Math.PI; htPhase = 'chase';
+    hBubble.sp.scale.set(2.4, 1.12, 1);
+    refreshUI();
+    $hint.textContent = (coarse ? 'Run! Use the arrows.' : 'Run! WASD to move, mouse to look.') + ' Mrs Okafor is coming for you.';
+  }, 2600);
+}
+async function caught(){
+  htPhase = 'caught'; mode = 'caught';
+  drawBubble(hBubble, 'Got you.', '#eef0f4'); hBubble.on = true; speak('Got you.', 'en');
+  if(document.pointerLockElement) document.exitPointerLock();
+  for(const k in keys) keys[k] = false;
+  refreshUI();
+  await wait(1400);
+  $fade.classList.add('on'); await wait(1000);
+  mode = 'corridor'; scoldUntil = 0; speaker = -2; hBubble.on = false;
+  pos.set(CX, 1.72, 8.6); tYaw = yaw = 0; tPitch = pitch = -.05;
+  head_t.position.set(CX, 0, pos.z - 2.8); head_t.rotation.y = 0; hBubble.sp.scale.set(1.6,.75,1);
+  items.forEach(it => { if(it.state === 'fly') it.state = 'rest'; });
+  $hint.textContent = 'Out in the corridor with the headteacher.';
+  await wait(400); $fade.classList.remove('on');
+  htPhase = 'talk'; headteacherTalks();
+}
+function stepChase(dt){
+  chaseT += dt;
+  if(now - fieldAt > .25){ buildField(); fieldAt = now; }
+  const hp = head_t.position, speed = Math.min(3.3, 1.8 + chaseT*.07);
+  let gx = pos.x, gz = pos.z;
+  const [ci,cj] = cellOf(hp.x,hp.z), here = field[ci*GZ+cj];
+  if(here > 1 || here < 0){
+    let best = null, bd = 1e9;
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const a = ci+di, c = cj+dj;
+      if(a<0||c<0||a>=GX||c>=GZ) continue;
+      const f = field[a*GZ+c]; if(f < 0) continue;
+      if(di && dj && (!walk[(ci+di)*GZ+cj] || !walk[ci*GZ+cj+dj])) continue;   // no corner cutting
+      const d = f + (di && dj ? .4 : 0);
+      if(d < bd){ bd = d; best = [a,c]; }
+    }
+    if(best){ gx = -8 + (best[0]+.5)*GS; gz = -7 + (best[1]+.5)*GS; }
+  }
+  const dx = gx - hp.x, dz = gz - hp.z, L = Math.hypot(dx,dz) || 1;
+  hp.x += dx/L*speed*dt; hp.z += dz/L*speed*dt;
+  head_t.rotation.y = ease(head_t.rotation.y, Math.atan2(dx,dz), dt*10);
+  const sw = Math.sin(now*9)*.55; hLegs[0].rotation.x = sw; hLegs[1].rotation.x = -sw;
+  hArmL.rotation.x = -sw*.8; hArmR.rotation.x = -1.6 + Math.sin(now*9)*.3; hArmL.rotation.z = hArmR.rotation.z = 0;  // pointing at you
+  hp.y = Math.abs(Math.sin(now*9))*.05;
+  HT.hd.rotation.y = 0; HT.mouth.scale.y = hTalk > now ? 1 + Math.abs(Math.sin(now*13))*2 : 1;
+  if(chaseT > chaseLine*3.2){ const l = chaseLines[chaseLine % chaseLines.length]; drawBubble(hBubble, l, '#eef0f4'); hBubble.on = true; hTalk = now + 1.4; speak(l,'en'); chaseLine++; }
+  if(Math.hypot(pos.x-hp.x, pos.z-hp.z) < .8) caught();
+}
+function stepHeadteacher(dt){
+  if(htPhase === 'wait' || htPhase === 'caught') return;
+  if(htPhase === 'chase'){ stepChase(dt); return; }
+  if(htPhase === 'walk'){
+    head_t.position.z += 1.8*dt;
+    const sw = Math.sin(now*6)*.4; hLegs[0].rotation.x = sw; hLegs[1].rotation.x = -sw; hArmL.rotation.x = -sw*.7; hArmR.rotation.x = sw*.7;
+    head_t.position.y = Math.abs(Math.sin(now*6))*.03;
+    if(head_t.position.z >= pos.z - 2.8){ htPhase = 'talk'; headteacherTalks(); }
+    return;
+  }
+  hLegs[0].rotation.x = hLegs[1].rotation.x = 0; head_t.position.y = 0;
+  hArmL.rotation.x += (-1.35 - hArmL.rotation.x)*Math.min(1,dt*4); hArmR.rotation.x += (-1.25 - hArmR.rotation.x)*Math.min(1,dt*4);
+  hArmL.rotation.z = .75; hArmR.rotation.z = -.75;       // arms folded
+  HT.hd.rotation.y = Math.sin(now*6.5)*.38;             // shaking head
+  HT.mouth.scale.y = hTalk > now ? 1 + Math.abs(Math.sin(now*13))*2 : 1;
+}
+async function headteacherTalks(){
+  const lines = ['Running away from me, Leo?', 'Told off ' + told + ' times in one Spanish lesson…', "I'm very disappointed in you."];
+  for(const l of lines){ drawBubble(hBubble, l, '#eef0f4'); hBubble.on = true; hTalk = now + 1.6; speak(l, 'en'); $hint.textContent = 'Mrs Okafor, headteacher: ' + l; await wait(2700); }
+  saveResult({id:LESSONS[lessonIdx].id, score, total, stars, finished:false});
+  showEnd('Game over', 'The headteacher caught you after ' + told + ' tellings-off in Spanish.', 'You got ' + score + ' of ' + total + ' questions right before you left.');
+}
+
+// ================= loop =================
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  renderer.setSize(w,h); camera.aspect=w/h; camera.fov = w < 600 ? 80 : 70; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+const clk = new THREE.Clock();
+let tx = 0, paceT = 0, lastAskTick = -1;
+const ease = (cur, goal, k) => cur + (goal - cur) * Math.min(1, k);
+function tick(){
+  const dt = Math.min(clk.getDelta(), .05); now += dt;
+  const scolding = now < scoldUntil;
+  const talking = (speaker === -1 && now < talkUntil) || (scolding && now < scoldUntil - .8);
+
+  // teacher
+  let goal;
+  const writing = atBoard && !scolding;
+  if(scolding) goal = tx; else if(writing) goal = .5; else if(focusMe) goal = .3; else { paceT += dt; goal = Math.sin(paceT*.28) * (reduced ? .6 : 2.3); }
+  const prev = tx;
+  tx += (goal - tx) * Math.min(1, dt * (focusMe ? 1.2 : 3));
+  const v = (tx - prev) / Math.max(dt, 1e-4);
+  teacher.position.x = tx;
+  const faceMe = Math.atan2(pos.x - tx, pos.z - teacher.position.z);
+  const walkFace = Math.sign(v) * Math.min(Math.abs(v) * .9, .5);
+  const targetRot = writing && Math.abs(v) < .6 ? Math.PI : (focusMe || scolding) && Math.abs(v) < .4 ? faceMe : walkFace;
+  teacher.rotation.y = ease(teacher.rotation.y, targetRot, dt*3);
+  const moving = Math.min(Math.abs(v) * .8, .45), stride = Math.sin(now*6) * moving;
+  legs[0].rotation.x = stride; legs[1].rotation.x = -stride;
+  teacher.position.y = Math.abs(Math.sin(now*6)) * .03 * (moving > .05 ? 1 : 0);
+  tArmR.rotation.x = ease(tArmR.rotation.x, talking ? -1.1 - Math.sin(now*3)*.35 : -stride*.8, dt*5);
+  tArmR.rotation.z = talking ? .25 : 0;
+  tArmL.rotation.x = stride * .8;
+  if(scolding){ tArmR.rotation.x = -1.5 + Math.sin(now*9)*.25; tArmR.rotation.z = 0; }
+  else if(writing && Math.abs(v) < .6){ tArmR.rotation.x = -2.4 + Math.sin(now*5)*.15; tArmR.rotation.z = Math.sin(now*2.6)*.35; }
+  T.mouth.scale.y = talking ? 1 + Math.abs(Math.sin(now*14))*2.2 : 1;
+  const th = Math.max(0, 1 - (now - tHitT)/.6);
+  T.hd.rotation.y = (focusMe || scolding || writing) ? 0 : Math.sin(now*.7)*.3;
+  T.hd.rotation.x = -th*.45;
+
+  // a classmate puts a hand up after 10 seconds
+  if(pendingQ && pendingQ.rival !== undefined && eager < 0 && rt() > eagerAt){ eager = pendingQ.rival; toast(students[eager].name + ' has a hand up…'); }
+  checkTask();
+
+  // classmates
+  students.forEach((s,i) => {
+    const up = i === PLAYER ? now < raiseMe : (i === eager) || (speaker === i && now < talkUntil + .3);
+    s.raise = ease(s.raise, up ? 1 : 0, dt*6);
+    s.aR.rotation.x = -.75 - s.raise*2.2;
+    if(i !== PLAYER){
+      const t = s.hitT ? now - s.hitT : 99;
+      const rec = t < 1.4 ? Math.exp(-t*4) * Math.cos(t*13) : 0;          // shoved away, wobbles back
+      const snap = Math.max(0, 1 - t/.45);
+      const d = s.hitDir || {x:0,z:0};
+      s.body.position.x = d.x * .22 * rec; s.body.position.z = d.z * .22 * rec;
+      const angry = now < s.angryUntil && t > .3;
+      s.angryAmt = ease(s.angryAmt, angry ? 1 : 0, dt*5);
+      const a = s.angryAmt;
+      // glare at Leo: turn in the seat, then the head does the rest
+      let want = Math.atan2(pos.x - s.u.position.x, pos.z - s.u.position.z) - Math.PI;
+      want = Math.atan2(Math.sin(want), Math.cos(want));
+      const bodyTurn = Math.max(-1.1, Math.min(1.1, want)) * .55;
+      s.body.rotation.y = ease(s.body.rotation.y, bodyTurn * a, dt*6);
+      const headGlare = Math.max(-1.1, Math.min(1.1, want - s.body.rotation.y));
+      const idle = Math.sin(now*.6+s.phase)*.15 + (tx - s.u.position.x)*-.04;
+      s.head.rotation.y = idle*(1-a) + headGlare*a + snap*Math.sin(now*30)*.25;
+      s.head.rotation.x = Math.sin(now*.9+s.phase)*.05*(1-a) - snap*.7 - a*.08;
+      s.angryBits.forEach(m => m.visible = a > .3);
+      const talkingNow = (speaker === i && now < talkUntil) || (ouchIdx === i && now < ouchUntil - .8);
+      s.mouth.scale.y = talkingNow ? 1 + Math.abs(Math.sin(now*16))*2.4 : (a > .3 ? .6 : 1);
+      s.mouth.scale.x = a > .3 && !talkingNow ? 1.35 : 1;
+      if(angry && t < 3.2){ s.aR.rotation.x = -1.95 + Math.sin(now*18)*.3; s.aR.rotation.z = -.15; }   // shaking a fist
+      else s.aR.rotation.z = 0;
+      s.aL.rotation.x = -.75 - snap*1.9;                                    // hand up to where it hurts
+    }
+    s.body.position.y = s.raise * .04;
+  });
+
+  // bubbles
+  const ouch = now < ouchUntil;
+  tBubble.show = ease(tBubble.show, (speaker === -1 || scolding) && mode === 'class' ? 1 : 0, dt*8);
+  if(pendingQ && !pendingQ.revealed && rt() - pendingQ.t > EN_DELAY){ pendingQ.revealed = true; }
+  if(pendingQ && now >= scoldUntil && Math.floor(now*4) !== lastAskTick){ lastAskTick = Math.floor(now*4); const t = askLine(); if($ask.textContent !== t && !$ask.dataset.hold) $ask.textContent = t; }
+  sBubble.show = ease(sBubble.show, (speaker >= 0 || ouch) && mode === 'class' ? 1 : 0, dt*8);
+  hBubble.show = ease(hBubble.show, hBubble.on ? 1 : 0, dt*8);
+  tBubble.sp.material.opacity = tBubble.show; sBubble.sp.material.opacity = sBubble.show; hBubble.sp.material.opacity = hBubble.show;
+  tBubble.sp.position.set(tx, 3.15, teacher.position.z);
+  const sb = ouch ? students[ouchIdx] : speaker >= 0 ? students[speaker] : null;
+  if(sb) sBubble.sp.position.set(sb.u.position.x, 2.75, sb.u.position.z);
+  hBubble.sp.position.set(head_t.position.x, mode === 'corridor' ? 2.8 : 3.1, head_t.position.z);
+  hBubble.sp.scale.set(1.6, .75, 1);
+
+  minHand.rotation.x = -now*.1; hourHand.rotation.x = -now*.1/12 - 1.2;
+  stepHeadteacher(dt);
+
+  // look
+  if(lookFree() && !locked && mouseX !== null){
+    const w = innerWidth, edge = Math.min(90, w*.08);
+    if(mouseX < edge) tYaw += 1.8 * dt * (1 - mouseX/edge);
+    else if(mouseX > w - edge) tYaw -= 1.8 * dt * (1 - (w - mouseX)/edge);
+  }
+  yaw = ease(yaw, tYaw, dt*10); pitch = ease(pitch, tPitch, dt*10);
+  camera.rotation.y = yaw; camera.rotation.x = -pitch;
+
+  // walk
+  let bob = reduced ? 0 : Math.sin(now*1.3)*.008;
+  if(!seated && (mode === 'chase' || (mode === 'class' && !gameOver))){
+    const f = (keys.KeyW?1:0) - (keys.KeyS?1:0), st = (keys.KeyD?1:0) - (keys.KeyA?1:0);
+    if(f || st){
+      const len = Math.hypot(f, st), sp = 2.3 * dt / len;
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      const dx = (fx*f + rx*st) * sp, dz = (fz*f + rz*st) * sp;
+      if(!blocked(pos.x + dx, pos.z)) pos.x += dx;
+      if(!blocked(pos.x, pos.z + dz)) pos.z += dz;
+      stepPhase += dt * 9;
+      if(!reduced) bob = Math.abs(Math.sin(stepPhase)) * .045;
+      if(teacherSpeaking() && !roamOK && seesMe()) scold('walk');
+    }
+    if(mode === 'class' && nearChair() === $stand.disabled) refreshUI();
+  }
+  camera.position.set(pos.x, pos.y + bob, pos.z);
+  camera.updateMatrixWorld();
+  myLegs.visible = !seated && started;
+  if(myLegs.visible){
+    myLegs.position.set(pos.x + Math.sin(yaw)*.1, 0, pos.z + Math.cos(yaw)*.1);
+    myLegs.rotation.y = yaw + Math.PI;
+    const walking = (keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD) && (mode === 'chase' || (mode === 'class' && !gameOver));
+    const sw = walking ? Math.sin(stepPhase)*.45 : 0;
+    myLeg[0].rotation.x = ease(myLeg[0].rotation.x, sw, dt*12); myLeg[1].rotation.x = ease(myLeg[1].rotation.x, -sw, dt*12);
+  }
+
+  // what am I looking at?
+  stepItems(dt);
+  if(started && !gameOver && !held){
+    const useMouse = !locked && finePointer && mouseNdc && !drag;
+    const nt = itemAt(useMouse ? mouseNdc : centre);
+    stage.style.cursor = useMouse && nt ? 'pointer' : '';
+    if(nt !== target){ if(target) setGlow(target, false); target = nt; if(target) setGlow(target, true); refreshUI(); }
+  } else if(target){ setGlow(target, false); target = null; refreshUI(); }
+  $cross.classList.toggle('hot', !!target);
+  $prompt.textContent = gameOver || !started || coarse ? '' : held ? held.name + '  ·  F: put down  ·  ' + (locked ? 'Click or Q: throw' : 'Q: throw') : target ? (locked ? 'Click or F: pick up ' : 'Click or F: pick up ') + target.name + ' (' + englishName[target.kind] + ')' : '';
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+const fontsReady = document.fonts ? Promise.all([document.fonts.load('600 60px Caveat'),document.fonts.load('600 40px Lexend')]).catch(()=>{}) : Promise.resolve();
+drawUnitBoard(units[0]);
+fontsReady.then(()=>{
+  drawUnitBoard(units[0]);
+  const g=poster.c.getContext('2d'), w=600, h=800;
+  g.fillStyle='#fff6d8'; g.fillRect(0,0,w,h); g.fillStyle='#e84a5f'; g.fillRect(0,0,w,130);
+  g.fillStyle='#fff'; g.font='600 72px Caveat, cursive'; g.textAlign='center'; g.fillText('Los días',w/2,95);
+  [['lunes','Monday'],['martes','Tuesday'],['miércoles','Wednesday'],['jueves','Thursday'],['viernes','Friday'],['sábado','Saturday'],['domingo','Sunday']].forEach(([es,en],i)=>{
+    g.fillStyle='#1f2a30'; g.font='600 50px Caveat, cursive'; g.textAlign='left'; g.fillText(es,50,210+i*85);
+    g.fillStyle='#6b7a80'; g.font='30px Lexend, sans-serif'; g.textAlign='right'; g.fillText(en,w-50,208+i*85);
+  });
+  poster.t.needsUpdate=true;
+});
+$cross.hidden = true;
+tick();
+// ---------- lesson picker ----------
+(function renderPicker(){
+  const s = loadSave(), box = $('lessons');
+  LESSONS.forEach((L, i) => {
+    const r = s[L.id], btn = document.createElement('button'); btn.type = 'button'; btn.className = 'lesson';
+    const tot = countQs(L.units);
+    btn.innerHTML = (r ? '<em>Best ' + r.best + '/' + tot + (r.stars ? ' · ★' + r.stars : '') + '</em>' : (i === 1 && s.l1 && s.l1.done ? '<em>Up next</em>' : '')) + '<b>' + L.title + '</b><span>' + L.en + '</span>';
+    btn.addEventListener('click', () => begin(i));
+    box.appendChild(btn);
+  });
+  setTimeout(() => box.querySelector('button').focus(), 50);
+})();
+function begin(i){
+  lessonIdx = i; units = LESSONS[i].units; total = countQs(units); $('total').textContent = total;
+  setVoice($('voiceStart').checked); setSound($('soundStart').checked);
+  if(voiceOn) speak('Hola', 'es');
+  if(soundOn) sfx('pick');
+  renderMeter(); renderLoot();
+  $('start').hidden = true; started = true; $cross.hidden = false; refreshUI();
+  setTimeout(lesson, 500);
+}
+})();
+</script>
+</body>
+</html>
