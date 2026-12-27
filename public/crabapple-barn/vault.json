@@ -1,8 +1,8 @@
 {
 	"v": 1,
 	"kdf": "PBKDF2-SHA-256",
-	"iterations": 1000000,
-	"salt": "c8TvXdkgv2hcRp1ZAx/daA==",
-	"key": "Kt3WWJD29XEd+7ATy8+HSq+pNxPzw78ogEGt3XlxfYpNkwrZoyqcWao1/M/Mfl8jSgC/rn+FEQvKRCOs",
-	"manifest": "138d0c811c52d90fedfe0514"
+	"iterations": 4000000,
+	"salt": "gA0TPKptW45FB+2mkYtbjw==",
+	"key": "1isfofebYbZ/XXo3jHtvRSb258pOf3tiVlNql3Evco0bRx7uQEBRO0bZFG8CmRVZ2vTjof3ErpK+MwI4",
+	"manifest": "799f5b6f23fc3d742843233d"
 }

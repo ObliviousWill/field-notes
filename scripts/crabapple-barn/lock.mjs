@@ -19,7 +19,7 @@ const { subtle } = webcrypto;
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const out = join(repo, 'public/crabapple-barn');
 const data = join(out, 'data');
-const ITERATIONS = 1_000_000;
+const ITERATIONS = 4_000_000; // about a second to open; makes guessing slow
 const TYPES = {
 	'.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg',
 	'.png': 'image/png', '.pdf': 'application/pdf', '.zip': 'application/zip',
@@ -35,7 +35,7 @@ if (!process.env.BARN_PASSWORD) fail('Set BARN_PASSWORD.');
 // Must match tidy() in public/crabapple-barn/vault.js
 const password = process.env.BARN_PASSWORD.normalize('NFKC').toLowerCase()
 	.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-if (password.length < 20) fail('Use a longer password. Anyone can download these files and guess for as long as they like.');
+if (password.length < 12) fail('Use a longer password. Anyone can download these files and guess for as long as they like.');
 
 const enc = new TextEncoder();
 const aes = (raw) => subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
