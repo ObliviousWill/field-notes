@@ -10,7 +10,7 @@ export default defineConfig({
 	base: '/field-notes',
 	integrations: [
 		mdx(),
-		sitemap({ filter: (page) => !page.includes('/admin') }),
+		sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/crabapple-barn') }),
 	],
 	fonts: [
 		{

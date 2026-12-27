@@ -1,0 +1,184 @@
+---
+// A private area. This page holds no barn content: the words and files are in the encrypted
+// vault in public/crabapple-barn/, written by scripts/crabapple-barn/lock.mjs.
+import BaseHead from '../../components/BaseHead.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/crabapple-barn/`;
+---
+
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<BaseHead title="Crabapple Barn · Field Notes" description="A private area. You need a password to open it." noindex />
+		<meta name="referrer" content="no-referrer" />
+		<script is:inline src={`${home}vault.js`}></script>
+	</head>
+	<body>
+		<main>
+			<nav><a href={`${base}/`}>Field Notes</a><button type="button" id="lock" hidden>Lock</button></nav>
+
+			<section id="gate" hidden>
+				<h1>Crabapple Barn</h1>
+				<p class="lead">This area is private. Enter the password you were given.</p>
+				<form id="form">
+					<input type="text" name="username" autocomplete="username" value="Crabapple Barn" hidden />
+					<label for="password">Password</label>
+					<div class="field">
+						<input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="message" />
+						<button type="button" id="show" aria-pressed="false">Show</button>
+					</div>
+					<button type="submit" id="open">Open</button>
+					<p id="message" role="alert"></p>
+				</form>
+			</section>
+
+			<p id="loading" role="status">Opening…</p>
+			<noscript><p>This page needs JavaScript to unlock the files.</p></noscript>
+
+			<section id="inside" hidden>
+				<h1 id="title" tabindex="-1"></h1>
+				<p class="lead" id="intro"></p>
+				<a class="model" href={`${home}model/`}>
+					<img id="hero" alt="" width="1600" height="600" />
+					<span class="model-words">
+						<strong id="model-title"></strong>
+						<span id="model-text"></span>
+						<span class="button">Open the model</span>
+					</span>
+				</a>
+				<ul id="docs"></ul>
+			</section>
+		</main>
+
+		<script is:inline define:vars={{ home }}>
+			const $ = (id) => document.getElementById(id);
+			const show = (id) => ['gate', 'loading', 'inside'].forEach((k) => ($(k).hidden = k !== id));
+
+			const el = (tag, props = {}, ...children) => {
+				const node = Object.assign(document.createElement(tag), props);
+				node.append(...children);
+				return node;
+			};
+
+			// Everything small is decrypted up front, so Open and Download are ordinary links
+			// that phones and pop-up blockers allow.
+			async function openUp({ site }) {
+				const paths = [site.hero.file, ...site.docs.map((d) => d.file)];
+				const urls = await Promise.all(paths.map(Vault.url));
+				$('title').textContent = site.title;
+				$('intro').textContent = site.intro;
+				$('hero').src = urls[0];
+				$('hero').alt = site.hero.alt;
+				$('model-title').textContent = site.model.title;
+				$('model-text').textContent = site.model.text;
+				$('docs').replaceChildren(
+					...site.docs.map((doc, i) => {
+						const href = urls[i + 1];
+						const actions = el('div', { className: 'actions' });
+						if (doc.file.endsWith('.pdf'))
+							actions.append(el('a', { href, target: '_blank', rel: 'noopener', textContent: 'Open', ariaLabel: `Open ${doc.title}` }));
+						actions.append(el('a', { href, download: doc.file.split('/').pop(), textContent: 'Download', ariaLabel: `Download ${doc.title}` }));
+						return el('li', {},
+							el('div', {},
+								el('h2', { textContent: doc.title }),
+								el('p', { textContent: doc.text }),
+								el('p', { className: 'kind', textContent: doc.kind })),
+							actions);
+					}),
+				);
+				show('inside');
+				$('lock').hidden = false;
+			}
+
+			$('form').addEventListener('submit', async (event) => {
+				event.preventDefault();
+				$('message').textContent = '';
+				$('open').disabled = true;
+				$('open').textContent = 'Opening…';
+				try {
+					const manifest = await Vault.unlock($('password').value);
+					if (location.hash === '#model') return location.replace(`${home}model/`);
+					await openUp(manifest);
+					$('password').value = '';
+					$('title').focus();
+				} catch (error) {
+					const wrong = error instanceof Vault.WrongPassword;
+					if (!wrong) console.error(error);
+					$('message').textContent = wrong
+						? "That password didn't work. Check it and try again."
+						: "The files didn't load. Check your connection and try again.";
+					if (wrong) $('password').select();
+				} finally {
+					$('open').disabled = false;
+					$('open').textContent = 'Open';
+				}
+			});
+
+			$('show').addEventListener('click', () => {
+				const hidden = $('password').type === 'password';
+				$('password').type = hidden ? 'text' : 'password';
+				$('show').textContent = hidden ? 'Hide' : 'Show';
+				$('show').setAttribute('aria-pressed', String(hidden));
+			});
+
+			$('lock').addEventListener('click', () => {
+				Vault.lock();
+				location.reload();
+			});
+
+			(async () => {
+				try {
+					const manifest = await Vault.resume();
+					if (manifest) return await openUp(manifest);
+				} catch (error) {
+					console.error(error);
+				}
+				show('gate');
+			})();
+		</script>
+
+		<style is:global>
+			main { max-width: 860px; padding-top: 28px; }
+			nav { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 48px; font-size: 16px; }
+			nav a { color: rgb(var(--text-muted)); text-decoration: none; }
+			nav a:hover { color: var(--accent-ink); }
+			#lock, #show { font: inherit; font-size: 16px; color: var(--accent-ink); background: none; border: 0; padding: 0 4px; min-height: 44px; cursor: pointer; }
+			h1:focus { outline: none; }
+			.lead { max-width: 34em; margin: 0 0 32px; color: rgb(var(--text-muted)); }
+			#form { max-width: 400px; }
+			label { display: block; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+			.field { display: flex; background: #fff; border: 1px solid rgba(var(--text), 0.45); border-radius: 6px; }
+			.field:focus-within { outline: 3px solid var(--accent); outline-offset: 1px; }
+			.field input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; padding: 11px 14px; }
+			.field button { padding: 0 14px !important; }
+			#open, .button { display: inline-block; font: inherit; font-weight: 700; font-size: 17px; line-height: 24px; color: #fff; background: rgb(var(--text)); border: 0; border-radius: 6px; padding: 12px 22px; cursor: pointer; }
+			#open { margin-top: 16px; }
+			#open:disabled { opacity: 0.65; cursor: default; }
+			#message { min-height: 1.65em; margin: 12px 0 0; color: #9b2f1f; font-size: 17px; }
+			.model { display: block; overflow: hidden; color: inherit; text-decoration: none; background: var(--bg-soft); border: 1px solid var(--hairline); border-radius: 8px; }
+			.model:hover { color: inherit; border-color: rgba(var(--text), 0.45); }
+			.model img { display: block; width: 100%; height: auto; }
+			.model-words { display: grid; justify-items: start; gap: 6px; padding: 22px 24px 24px; }
+			.model-words strong { font-size: 24px; line-height: 1.2; }
+			.model-words .button { margin-top: 12px; }
+			#model-text { color: rgb(var(--text-muted)); font-size: 17px; line-height: 1.55; }
+			#docs { list-style: none; margin: 32px 0 0; padding: 0; }
+			#docs li { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 20px 0; border-top: 1px solid var(--hairline); }
+			#docs h2 { font-size: 20px; margin: 0 0 2px; }
+			#docs p { margin: 0; font-size: 17px; line-height: 1.5; color: rgb(var(--text-muted)); }
+			#docs .kind { font-size: 15px; }
+			.actions { display: flex; flex-shrink: 0; gap: 20px; }
+			.actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; }
+			a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+			[hidden] { display: none !important; }
+			@media (max-width: 640px) {
+				main { padding: 12px 20px 56px; }
+				nav { margin-bottom: 28px; }
+				h1 { font-size: 42px; }
+				#docs li { display: block; }
+				.actions { margin-top: 6px; }
+			}
+		</style>
+	</body>
+</html>

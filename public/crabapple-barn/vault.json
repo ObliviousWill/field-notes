@@ -1,0 +1,8 @@
+{
+	"v": 1,
+	"kdf": "PBKDF2-SHA-256",
+	"iterations": 1000000,
+	"salt": "c8TvXdkgv2hcRp1ZAx/daA==",
+	"key": "Kt3WWJD29XEd+7ATy8+HSq+pNxPzw78ogEGt3XlxfYpNkwrZoyqcWao1/M/Mfl8jSgC/rn+FEQvKRCOs",
+	"manifest": "8f88358e9db653adce34314a"
+}
