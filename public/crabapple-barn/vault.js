@@ -65,7 +65,9 @@
 	}
 
 	// Reopen without asking again, if this tab has already been unlocked
-	async function resume() {
+	let resuming = null;
+	const resume = () => (resuming ??= reopen().finally(() => (resuming = null)));
+	async function reopen() {
 		let saved = null;
 		try {
 			saved = sessionStorage.getItem(STORE);
@@ -92,12 +94,62 @@
 		} catch {}
 	}
 
+	// Encrypted files are kept on the device, still encrypted, so a second visit skips the
+	// download. Every changed file gets a new name, so a kept copy is never out of date.
+	const shelf = 'caches' in window ? caches.open('crabapple-barn').catch(() => null) : Promise.resolve(null);
+	const coming = new Map();
+	function bin(id) {
+		if (!coming.has(id)) {
+			const job = (async () => {
+				const name = `${dir}data/${id}.bin`;
+				const kept = await shelf;
+				const hit = kept && (await kept.match(name).catch(() => null));
+				if (hit) return hit.arrayBuffer();
+				const bytes = await (await get(`data/${id}.bin`)).arrayBuffer();
+				if (kept) kept.put(name, new Response(bytes)).catch(() => {});
+				return bytes;
+			})();
+			coming.set(id, job);
+			job.catch(() => coming.delete(id));
+		}
+		return coming.get(id);
+	}
+
+	// Same test as the model's own. It shrinks textures on phones, so send phones the small ones.
+	const phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820;
+	const pick = (path) =>
+		(phone && manifest.files[`${path}@phone`]) ||
+		('DecompressionStream' in window && manifest.files[`${path}@gz`]) ||
+		manifest.files[path];
+
 	async function read(path) {
 		if (!manifest) await resume();
-		const entry = manifest && manifest.files[path];
+		const entry = manifest && pick(path);
 		if (!entry) throw new Error(`No such file: ${path}`);
-		const bytes = new Uint8Array(await (await get(`data/${entry.id}.bin`)).arrayBuffer());
-		return { bytes: await open(key, entry.id, bytes), type: entry.type };
+		const sealed = new Uint8Array(await bin(entry.id));
+		coming.delete(entry.id);
+		let bytes = await open(key, entry.id, sealed);
+		if (entry === manifest.files[`${path}@gz`])
+			bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+		return { bytes, type: entry.type };
+	}
+
+	// Fetch the model's files ahead of time: its page first, then the version it opens with
+	async function warm() {
+		if (!manifest) await resume();
+		if (!manifest) return;
+		const late = (path) => (path.endsWith('.html') ? 0 : /vol-(?!full)/.test(path) ? 2 : 1);
+		const queue = Object.keys(manifest.files)
+			.filter((path) => path.startsWith('model/') && !path.includes('@'))
+			.sort((a, b) => late(a) - late(b))
+			.map((path) => pick(path).id);
+		await Promise.all(Array.from({ length: 10 }, async () => {
+			while (queue.length) await bin(queue.shift()).catch(() => {});
+		}));
+		const kept = await shelf;
+		if (!kept) return;
+		const current = new Set(Object.values(manifest.files).map((f) => `${dir}data/${f.id}.bin`));
+		for (const { url } of await kept.keys()) if (!current.has(url)) await kept.delete(url);
 	}
 
 	async function url(path) {
@@ -105,5 +157,5 @@
 		return URL.createObjectURL(new Blob([bytes], { type }));
 	}
 
-	window.Vault = { dir, unlock, resume, lock, read, url, WrongPassword };
+	window.Vault = { dir, unlock, resume, lock, read, url, warm, WrongPassword };
 })();

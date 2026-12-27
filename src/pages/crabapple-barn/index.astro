@@ -89,6 +89,8 @@ const home = `${base}/crabapple-barn/`;
 				);
 				show('inside');
 				$('lock').hidden = false;
+				// Get the model on its way while they read this page
+				if (!navigator.connection?.saveData) Vault.warm().catch(console.error);
 			}
 
 			$('form').addEventListener('submit', async (event) => {
