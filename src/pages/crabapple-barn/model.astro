@@ -1,0 +1,42 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/crabapple-barn/`;
+---
+
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="referrer" content="no-referrer" />
+		<title>Crabapple Barn · Field Notes</title>
+		<style>
+			body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; text-align: center;
+				background: #eee9df; color: #2c3b4d; font: 17px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+			a { color: #8a4509; }
+		</style>
+		<script is:inline src={`${home}vault.js`}></script>
+	</head>
+	<body>
+		<p id="note" role="status">Opening the model…</p>
+		{/* Swaps this page for the decrypted model, so it runs full screen just as it was built.
+		    Must stay a classic script: a module here would stop older Safari reading the model's import map. */}
+		<script is:inline define:vars={{ home }}>
+			(async () => {
+				try {
+					if (!(await Vault.resume())) return location.replace(`${home}#model`);
+					const { bytes } = await Vault.read('model/index.html');
+					const html = new TextDecoder().decode(bytes);
+					document.open();
+					document.write(html);
+					document.close();
+				} catch (error) {
+					console.error(error);
+					document.getElementById('note').innerHTML =
+						`The model didn't load. Check your connection and refresh, or <a href="${home}">go back to the files</a>.`;
+				}
+			})();
+		</script>
+	</body>
+</html>
