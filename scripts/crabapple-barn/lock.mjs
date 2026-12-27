@@ -14,6 +14,8 @@ import { createHash, randomBytes, webcrypto } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import sharp from 'sharp';
 
 const { subtle } = webcrypto;
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -54,7 +56,7 @@ async function wrapper(salt, iterations) {
 // The model loads its files by address. Point those loads at the vault instead.
 function patchModel(html) {
 	const swaps = [
-		[/<script type="importmap">.*?<\/script>/, () => '<script src="../vault.js"></script>\n<script type="importmap">{"imports":{"three":"../three/three.module.min.js","three/addons/":"../three/addons/"}}</script>'],
+		[/<script type="importmap">.*?<\/script>/, () => '<script src="../vault.js"></script>\n<script>Vault.warm().catch(console.error)</script>\n<script type="importmap">{"imports":{"three":"../three/three.module.min.js","three/addons/":"../three/addons/"}}</script>'],
 		["im.src = 'a/' + k + '.webp'", () => "im.src = await Vault.url('model/a/' + k + '.webp')"],
 		["im.src = 'a/vol-' + k + '.webp'", () => "im.src = await Vault.url('model/a/vol-' + k + '.webp')"],
 		["fetch('a/trees.json')", () => "fetch(await Vault.url('model/a/trees.json'))"],
@@ -77,6 +79,19 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).is
 for (const doc of [site.hero.file, ...site.docs.map((d) => d.file)]) files.set(doc, readFileSync(join(src, doc)));
 for (const path of walk(join(src, 'model'))) files.set(relative(src, path).replaceAll('\\', '/'), readFileSync(path));
 files.set('model/index.html', Buffer.from(patchModel(files.get('model/index.html').toString('utf8'))));
+
+// Lighter copies. The model halves most textures on a phone, so make those here and save the
+// download. Must match the sizes in the model's texture loader. Text is stored gzipped as well.
+const phoneSizes = files.get('model/index.html').toString('utf8').includes("/spray|flora|barn|cloud|books|photo/.test(k) ? 2048 : LITE ? 512 : 1024");
+if (!phoneSizes) fail('The model\'s texture sizes have changed. Update the lighter copies.');
+await Promise.all([...files].map(async ([path, bytes]) => {
+	if (/\.(html|json)$/.test(path)) files.set(`${path}@gz`, gzipSync(bytes, { level: 9 }));
+	if (!/^model\/a\/(?!vol-|spray|flora|barn|cloud|books|photo).*\.webp$/.test(path)) return;
+	const { width } = await sharp(bytes).metadata();
+	if (width <= 512) return;
+	const small = await sharp(bytes).resize({ width: 512 }).webp({ quality: 90, smartSubsample: true, effort: 6 }).toBuffer();
+	if (small.length < bytes.length * 0.8) files.set(`${path}@phone`, small);
+}));
 
 // Open the existing vault, or start one
 const headPath = join(out, 'vault.json');
@@ -103,7 +118,7 @@ const manifest = { site, files: {} };
 const keep = new Set();
 let written = 0;
 for (const [path, bytes] of files) {
-	const type = TYPES[extname(path)] ?? fail(`Unknown file type: ${path}`);
+	const type = TYPES[extname(path.split('@')[0])] ?? fail(`Unknown file type: ${path}`);
 	const sha = createHash('sha256').update(bytes).digest('hex');
 	let entry = old.files[path];
 	if (entry?.sha !== sha || !existsSync(join(data, `${entry.id}.bin`))) {
