@@ -134,11 +134,11 @@
 		return { bytes, type: entry.type };
 	}
 
-	// Fetch the model's files ahead of time: its page first, then the version it opens with
+	// Fetch the model's files ahead of time, its page first
 	async function warm() {
 		if (!manifest) await resume();
 		if (!manifest) return;
-		const late = (path) => (path.endsWith('.html') ? 0 : /vol-(?!full)/.test(path) ? 2 : 1);
+		const late = (path) => (path.endsWith('.html') ? 0 : 1);
 		const queue = Object.keys(manifest.files)
 			.filter((path) => path.startsWith('model/') && !path.includes('@'))
 			.sort((a, b) => late(a) - late(b))
