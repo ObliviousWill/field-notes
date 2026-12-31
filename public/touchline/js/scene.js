@@ -51,22 +51,26 @@ class Scene3D {
     for (let i = 0; i < 22; i++) { const a = new T.Mesh(drum, dm); a.castShadow = true; const b = new T.Mesh(dg, new T.MeshBasicMaterial({ transparent: true })); b.renderOrder = 2; s.add(a, b); this.pl.push([a, b]); }
     this.halo = new T.Mesh(new T.RingGeometry(this.R0 * 1.06, this.R0 * 1.3, 40), new T.MeshBasicMaterial({ color: '#ffffff' })); this.halo.rotation.x = -Math.PI / 2; s.add(this.halo);
     this.ballM = new T.Mesh(new T.SphereGeometry(1, 18, 14), new T.MeshBasicMaterial({ color: '#ffe83d' })); this.ballM.castShadow = true; this.ballO = new T.Mesh(new T.CircleGeometry(1.42, 28), new T.MeshBasicMaterial({ color: '#14141a' })); this.ballO.rotation.x = -Math.PI / 2; s.add(this.ballM, this.ballO); this.time = 0;
+    this.dots = new T.InstancedMesh(new T.CircleGeometry(.62, 14), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 }), 160); this.dots.count = 0; this.dots.frustumCulled = false; s.add(this.dots); this.dq = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2); this.ds = new T.Vector3(); this.dp = new T.Vector3(); this.idle = 0;
   }
   tex1(p, k, gk) { const id = p.team + '-' + p.no + (gk ? 'g' : ''); return this.nt[id] || (this.nt[id] = this.tex(token(k, p.no, gk))); }
   resize(w, h) {
     this.R.setPixelRatio(Math.min(devicePixelRatio, 2)); this.R.setSize(w, h, false); const tall = this.tall = h > w, f = this.o.flip ? -1 : 1, need = tall ? [W + 4.6, L + 5] : [L + 5, W + 4.6], a = w / h; let hw = need[0], hh = need[1]; if (hw / hh < a) hw = hh * a; else hh = hw / a;
     Object.assign(this.cam, { left: -hw, right: hw, top: hh, bottom: -hh }); this.cam.up.set(tall ? f : 0, 0, tall ? 0 : -f); this.cam.lookAt(0, 0, 0); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); this.hw = hw; this.hh = hh; this.cw = w; this.ch = h;
   }
-  render(m, prev, al, dt) {
+  /* fx: a = how visible the players are, focus = ids in the spotlight, dots = the ball's path so far */
+  render(m, prev, al, dt, fx = { a: 1 }) {
+    if (fx.a <= .01) { if (this.idle > 2 && !(m.phase === 'goal')) return; this.idle++; } else this.idle = 0;
+    { const d = fx.dots || [], n = Math.min(160, d.length); for (let i = 0; i < n; i++) { const q = d[d.length - n + i], k = .55 + .45 * i / n; this.m4.compose(this.dp.set(q[0], .15, q[1]), this.dq, this.ds.set(k, k, k)); this.dots.setMatrixAt(i, this.m4); } this.dots.count = fx.a > .3 ? n : 0; this.dots.instanceMatrix.needsUpdate = true; }
     this.time += dt; const P = m.P, o = this.o, b = m.ball;
     const at = P.map((p, i) => { const pp = prev && prev.P[i] && prev.P[i].id === p.id ? prev.P[i] : p; return [lerp(pp.x, p.x, al), lerp(pp.y, p.y, al)]; });
     for (let i = 0; i < 22; i++) for (let j = i + 1; j < 22; j++) { if (P[i].off || P[j].off) continue; const dx = at[j][0] - at[i][0], dz = at[j][1] - at[i][1], q = Math.hypot(dx, dz); if (q < 3.4 && q > .01) { const k = (3.4 - q) * .42 / q; at[i][0] -= dx * k; at[i][1] -= dz * k; at[j][0] += dx * k; at[j][1] += dz * k; } } // discs nudge apart so numbers stay readable
     for (let i = 0; i < 22; i++) {
-      const p = P[i], [d, c] = this.pl[i]; d.visible = c.visible = !p.off; if (p.off) continue;
+      const p = P[i], [d, c] = this.pl[i], lit = !fx.focus || fx.focus.has(p.id), op = fx.a * (lit ? 1 : .3); c.visible = !p.off && op > .02; d.visible = c.visible && op > .6; if (!c.visible) continue; c.material.opacity = op; c.renderOrder = lit ? 3 : 2; const sc = lit ? 1.08 : .86; c.scale.setScalar(sc);
       const [x, z] = at[i], own = b.own === p, h = own ? 1.4 : .5 + i * .02; d.position.set(x, h - .55 + .5, z); c.position.set(x, h + .62, z); c.quaternion.copy(this.cam.quaternion); const t = this.tex1(p, o.kits[p.team], !p.k); if (c.material.map !== t) { c.material.map = t; c.material.needsUpdate = true; }
       if (own) { this.halo.position.set(x, h + .5, z); }
     }
-    this.halo.visible = !!b.own; const own = b.own, pb = prev && Math.hypot(prev.b.x - b.x, prev.b.y - b.y) < 12 ? prev.b : b; let bx = lerp(pb.x, b.x, al), bz = lerp(pb.y, b.y, al); const by = Math.max(0, lerp(pb.z, b.z, al)); if (own) { const i = P.indexOf(own); if (i >= 0) { bx = at[i][0] + Math.cos(own.dir) * 2.5; bz = at[i][1] + Math.sin(own.dir) * 2.5; } }
+    const seen = fx.a > .3; this.halo.visible = !!b.own && seen; this.ballM.visible = this.ballO.visible = seen; const own = b.own, pb = prev && Math.hypot(prev.b.x - b.x, prev.b.y - b.y) < 12 ? prev.b : b; let bx = lerp(pb.x, b.x, al), bz = lerp(pb.y, b.y, al); const by = Math.max(0, lerp(pb.z, b.z, al)); if (own) { const i = P.indexOf(own); if (i >= 0) { bx = at[i][0] + Math.cos(own.dir) * 2.5; bz = at[i][1] + Math.sin(own.dir) * 2.5; } }
     if (this.lb && Math.hypot(this.lb[0] - bx, this.lb[1] - bz) < 6) { const k = Math.min(1, dt * 22) || 1; bx = lerp(this.lb[0], bx, k); bz = lerp(this.lb[1], bz, k); } this.lb = [bx, bz];
     const r = .92 * (1 + by * .075); this.ballM.position.set(bx, 3.4 + by * 1.3, bz); this.ballM.scale.setScalar(r); this.ballO.position.set(bx, 2.4 + by * .4, bz); this.ballO.scale.setScalar(r); this.bs = this.project(bx, bz);
     const jump = m.phase === 'goal' ? 1 : Math.max(0, m.danger - .55) * .5; if (jump > .02 && !o.calm) { const cr = this.crowd, st = this.seats, e = this.fr = ((this.fr || 0) + 1) % 2; for (let i = e; i < st.length; i += 2) { const p = st[i]; this.m4.makeTranslation(p[0], p[1] + .5 + Math.abs(Math.sin(this.time * 7 + p[3])) * jump * 1.2, p[2] + Math.sin(this.time * 6 + p[3]) * jump * .35); cr.setMatrixAt(i, this.m4); } cr.instanceMatrix.needsUpdate = true; }
@@ -79,12 +83,13 @@ class Scene3D {
 class Scene2D { // flat fallback, same interface
   constructor(c, o) { this.c = c; this.o = o; this.x = c.getContext('2d'); this.bg = pitchCanvas(8); }
   resize(w, h) { const r = Math.min(devicePixelRatio, 2); this.c.width = w * r; this.c.height = h * r; this.r = r; this.cw = w; this.ch = h; this.tall = h > w; const n = this.tall ? [W + 4.6, L + 5] : [L + 5, W + 4.6]; this.k = Math.min(w / n[0], h / n[1]) / 2; }
-  render(m, prev, al) {
+  render(m, prev, al, dt, fx = { a: 1 }) {
     const x = this.x, f = this.o.flip ? -1 : 1, k = this.k; x.setTransform(this.r, 0, 0, this.r, 0, 0); x.fillStyle = '#4a5560'; x.fillRect(0, 0, this.cw, this.ch); x.translate(this.cw / 2, this.ch / 2); if (this.tall) x.rotate(-Math.PI / 2); x.scale(k * f, k * f); x.drawImage(this.bg, -L - 8, -W - 7, L * 2 + 16, W * 2 + 14);
-    this.nt = this.nt || {}; const rot = -(this.tall ? -Math.PI / 2 : 0) + (f < 0 ? Math.PI : 0); for (const p of m.P) { if (p.off) continue; const id = p.team + '-' + p.no; const t = this.nt[id] || (this.nt[id] = token(this.o.kits[p.team], p.no, !p.k)); x.save(); x.translate(p.x, p.y); x.rotate(rot); x.drawImage(t, -2.15, -2.15, 4.3, 4.3); x.restore(); }
+    this.nt = this.nt || {}; const rot = -(this.tall ? -Math.PI / 2 : 0) + (f < 0 ? Math.PI : 0); if (fx.a < .05) return; x.fillStyle = 'rgba(255,255,255,.8)'; for (const q of fx.dots || []) { x.beginPath(); x.arc(q[0], q[1], .5, 0, 7); x.fill(); } for (const p of m.P) { if (p.off) continue; x.globalAlpha = fx.a * (!fx.focus || fx.focus.has(p.id) ? 1 : .3); const id = p.team + '-' + p.no; const t = this.nt[id] || (this.nt[id] = token(this.o.kits[p.team], p.no, !p.k)); x.save(); x.translate(p.x, p.y); x.rotate(rot); x.drawImage(t, -2.15, -2.15, 4.3, 4.3); x.restore(); } x.globalAlpha = fx.a;
     x.fillStyle = '#14141a'; x.beginPath(); x.arc(m.ball.x, m.ball.y, 1.2 + m.ball.z * .06, 0, 7); x.fill();
-    x.fillStyle = '#ffe83d'; x.beginPath(); x.arc(m.ball.x, m.ball.y, .85 + m.ball.z * .05, 0, 7); x.fill();
+    x.fillStyle = '#ffe83d'; x.beginPath(); x.arc(m.ball.x, m.ball.y, .85 + m.ball.z * .05, 0, 7); x.fill(); x.globalAlpha = 1; this.bs = this.project(m.ball.x, m.ball.y);
   }
+  project(x, z) { const f = this.o.flip ? -1 : 1, k = this.k; return this.tall ? [this.cw / 2 + z * f * k, this.ch / 2 - x * f * k] : [this.cw / 2 + x * f * k, this.ch / 2 + z * f * k]; }
   dispose() {}
 }
 window.makeScene = (canvas, o) => { if (window.THREE) { try { return new Scene3D(canvas, o); } catch (e) { console.warn('WebGL unavailable', e); const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; } } return new Scene2D(canvas, o); };

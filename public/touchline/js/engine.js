@@ -39,7 +39,7 @@ class Match {
     this.restart('kick', 0, 0, 0, 1.2);
   }
   mk(p, i, k) {
-    return { id: p.id, name: p.name, no: p.no, look: p.look, qk: p.qk, src: p.src, at: p.at, team: i, k, x: 0, y: 0, vx: 0, vy: 0, dir: i ? Math.PI : 0,
+    const sl = FORMATIONS[this.teams[i].tac.form][k][0]; return { pick: p, id: p.id, name: p.name, no: p.no, look: p.look, qk: p.qk, src: p.src, at: p.atFor ? p.atFor(sl) : p.at, team: i, k, x: 0, y: 0, vx: 0, vy: 0, dir: i ? Math.PI : 0,
       en: p.fit == null ? 100 : p.fit, rt: 6.4, g: 0, a: 0, yc: 0, off: false, hurt: 0, cd: 0, stun: 0, think: 0, tried: -1, run: 0, runCd: this.r() * 6,
       from: this.t, to: null, kick: 0, dive: 0, jx: 0, jy: 0, jt: 0, sh: 0, tk: 0 };
   }
@@ -487,6 +487,10 @@ class Match {
     const b = this.ball; if (b.own === out) { b.own = null; b.tgt = null; b.pass = null; b.id = ++this.passId; } if (b.tgt === out) b.tgt = null; if (this.dead && this.dead.taker === out) { this.dead.taker = this.live(out.team).find(p => p.k) || n; }
     this.ev('sub', out.team, n, out); return true;
   }
+  swap(a, b) { // two of your players change places
+    const k = a.k; a.k = b.k; b.k = k; for (const p of [a, b]) if (p.pick && p.pick.atFor) p.at = p.pick.atFor(this.slot(p)[0]); this.place(false);
+  }
+  move(p, k) { p.k = k; if (p.pick && p.pick.atFor) p.at = p.pick.atFor(this.slot(p)[0]); this.place(false); } // fill the gap a red card left
   setTac(i, tac) { this.teams[i].tac = norm({ ...tac, m2: null }); this.teams[i].tac.m2 = null; this.place(false); }
   bestSub(T, p) { const pos = this.slot(p)[0]; let b = null, bs = -1; for (const x of T.bench) { const v = x.fitFor ? x.fitFor(pos) : 10; if (v > bs) { bs = v; b = x; } } return [b, bs]; }
   manage() {
