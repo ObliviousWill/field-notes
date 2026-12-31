@@ -1,6 +1,6 @@
 ---
 title: 'Touchline'
-summary: "A football management game that fits in a coffee break. Pick one of twenty parody clubs, choose a team, and keep the owner, fans and dressing room on your side. Matches take about 90 seconds. Nothing to install and no account."
+summary: "A football management game that fits in a coffee break. Pick one of thirty-six parody clubs, choose a team, and keep the owner, fans and dressing room on your side. Matches take about 30 seconds. Nothing to install and no account."
 status: 'building'
 area: 'personal'
 startDate: 'Dec 30 2026'
@@ -11,7 +11,7 @@ facts:
   - label: 'What it is'
     value: 'A small football management game'
   - label: 'One match'
-    value: 'About 90 seconds, or skip to the result'
+    value: 'About 30 seconds, and 90 for the big ones'
   - label: 'Works on'
     value: 'Phone or computer, in the browser'
   - label: 'Data'
@@ -24,16 +24,17 @@ I love football management games, but a proper one wants your whole evening. The
 
 Touchline sits in between. Every match you play is acted out by 22 players making their own decisions. Your team, your tactics and what you shout from the touchline change what they do.
 
-Most of a match is told in words, while the two clubs' colours push each other up and down the pitch to show who is on top. When something is about to happen, the colours pull back and you watch it.
+The quiet spells rush by, with the two clubs' colours pushing each other up and down the pitch to show who is on top. When something is about to happen, the colours pull back and you watch it. Derbies, finals and deciders are played in full, and you can have every match that way if you like.
 
 ## How it works
 
-- **Pick a club.** There are twenty, in two divisions. They're parodies, with made-up badges, players and owners.
+- **Pick a club.** There are thirty-six, in three divisions of twelve. They're parodies, with made-up badges, players and owners.
 - **Pick your team.** Tap a player and the pitch lights up to show where he can play. Tap again to put him there.
 - **Keep it simple.** Five formations. Defend, normal or attack. Low block or high press. Counter attack, yes or no.
 - **Make the call.** During a match you get a few seconds to decide things like who takes the penalty, or whether to send the keeper up.
 - **Keep people happy.** The owner has opinions. So do the fans, the press, the captain and one or two rival managers.
 - **Build something.** Haggle over transfers at home and abroad, bring through youngsters, and try to reach the European Cup before someone sacks you.
+- **Leave a mark.** The club keeps its history: honours, records, and everyone who ever played for you.
 
 ## Your career is saved
 
