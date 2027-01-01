@@ -4,5 +4,9 @@
 	"iterations": 4000000,
 	"salt": "gA0TPKptW45FB+2mkYtbjw==",
 	"key": "1isfofebYbZ/XXo3jHtvRSb258pOf3tiVlNql3Evco0bRx7uQEBRO0bZFG8CmRVZ2vTjof3ErpK+MwI4",
-	"manifest": "861709af809086aa339913c7"
+	"manifest": "861709af809086aa339913c7",
+	"own": {
+		"key": "JYkyV09Hu2QWOcT3netAtXTMxuiLtNfEj9fPQ5uxpdl69gygXbXdkN+orIrG4bYQSEQMrSoB57HFlD9w",
+		"manifest": "ab1f6d1c54f0961d4ce856dd"
+	}
 }

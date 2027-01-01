@@ -16,7 +16,11 @@ const home = `${base}/crabapple-barn/`;
 	</head>
 	<body>
 		<main>
-			<nav><a href={`${base}/`}>Field Notes</a><button type="button" id="lock" hidden>Lock</button></nav>
+			<nav>
+				<a href={`${base}/`}>Field Notes</a>
+				<span><button type="button" id="peek" hidden></button><button type="button" id="lock" hidden>Lock</button></span>
+			</nav>
+			<p id="peeking" role="status" hidden></p>
 
 			<section id="gate" hidden>
 				<h1>Crabapple Barn</h1>
@@ -49,11 +53,17 @@ const home = `${base}/crabapple-barn/`;
 				</a>
 				<ul id="docs"></ul>
 			</section>
+
+			{/* The owner's page. Filled in from the second layer, so nothing here says what it holds. */}
+			<section id="own" hidden>
+				<h1 id="own-title" tabindex="-1"></h1>
+				<div id="own-body"></div>
+			</section>
 		</main>
 
 		<script is:inline define:vars={{ home }}>
 			const $ = (id) => document.getElementById(id);
-			const show = (id) => ['gate', 'loading', 'inside'].forEach((k) => ($(k).hidden = k !== id));
+			const show = (id) => ['gate', 'loading', 'inside', 'own'].forEach((k) => ($(k).hidden = k !== id));
 
 			const el = (tag, props = {}, ...children) => {
 				const node = Object.assign(document.createElement(tag), props);
@@ -63,7 +73,7 @@ const home = `${base}/crabapple-barn/`;
 
 			// Everything small is decrypted up front, so Open and Download are ordinary links
 			// that phones and pop-up blockers allow.
-			async function openUp({ site }) {
+			async function openShared({ site }) {
 				const paths = [site.hero.file, ...site.docs.map((d) => d.file)];
 				const urls = await Promise.all(paths.map(Vault.url));
 				$('title').textContent = site.title;
@@ -88,9 +98,93 @@ const home = `${base}/crabapple-barn/`;
 					}),
 				);
 				show('inside');
-				$('lock').hidden = false;
 				// Get the model on its way while they read this page
 				if (!navigator.connection?.saveData) Vault.warm().catch(console.error);
+			}
+
+			// The owner's page shows at once and its links fill in as the files arrive
+			const PEEK = 'fn:crabapple-barn:peek';
+			const links = ({ title, file, label, also, link }) => {
+				const actions = el('div', { className: 'actions' });
+				const add = (path, name, props) => {
+					const a = el('a', { textContent: name, ariaLabel: `${name}: ${title ?? label}`, ...props });
+					a.setAttribute('aria-disabled', 'true');
+					actions.append(a);
+					Vault.url(path).then(
+						(href) => { a.href = href; a.removeAttribute('aria-disabled'); },
+						(error) => { console.error(error); a.textContent = 'Not loaded'; });
+				};
+				if (file?.endsWith('.pdf')) add(file, 'Open', { target: '_blank', rel: 'noopener' });
+				if (file) add(file, 'Download', { download: file.split('/').pop() });
+				if (also) add(also.file, also.label, { download: also.file.split('/').pop() });
+				if (link) actions.append(el('a', { href: link.href, target: '_blank', rel: 'noopener', textContent: link.label }));
+				return actions;
+			};
+
+			function openOwn({ site, own }) {
+				const tag = (shared) => el('span', { className: shared ? 'tag shared' : 'tag', textContent: shared ? own.tags.shared : own.tags.own });
+				const list = (items, row) => el('ul', {}, ...items.map(row));
+				const block = (title, ...children) => el('section', {}, el('h2', { textContent: title }), ...children);
+
+				const models = own.models.map((m) => {
+					const picture = el('img', { alt: m.shared ? site.hero.alt : m.alt, width: 1600, height: 600 });
+					Vault.url(m.shared ? site.hero.file : m.image).then((src) => (picture.src = src), console.error);
+					return el('a', { className: 'model', href: m.shared ? `${home}model/` : `${home}model/?m=${m.id}` }, picture,
+						el('span', { className: 'model-words' },
+							el('strong', { textContent: m.title }), tag(m.shared),
+							el('span', { className: 'about', textContent: m.text }),
+							el('span', { className: 'button', textContent: 'Open the model' })));
+				});
+
+				const item = (raw) => {
+					const doc = raw.shared ? { ...site.docs.find((d) => d.file === raw.shared), ...raw } : raw;
+					const words = el('div', {},
+						el('h3', { textContent: doc.title }),
+						el('p', { textContent: doc.text }));
+					if (doc.change) words.append(el('p', { textContent: `Latest change: ${doc.change}` }));
+					words.append(el('p', { className: 'kind' }, tag(raw.shared), ` ${doc.kind}`));
+					if (doc.files)
+						words.append(el('details', {}, el('summary', { textContent: 'Show the files' }),
+							list(doc.files, (f) => el('li', {}, el('span', { textContent: f.label }), links(f)))));
+					return el('li', {}, words, ...(doc.file ? [links(doc)] : []));
+				};
+
+				$('own-title').textContent = own.title;
+				$('own-body').replaceChildren(
+					el('p', { className: 'lead', textContent: own.now }),
+					el('div', { className: 'waiting' },
+						...own.waiting.map((w) =>
+							block(`Waiting on ${w.who.replace(/^You$/, 'you')}`, list(w.items, (text) => el('li', { textContent: text })))),
+						block('Latest changes', list(own.changes, (c) => el('li', {}, el('strong', { textContent: `${c.date}: ` }), c.text)))),
+					block('3D models', el('div', { className: 'models' }, ...models)),
+					...own.sections.map((s) => { const b = block(s.title, list(s.items, item)); b.className = 'files'; return b; }),
+					el('div', { className: 'log' },
+						block('Decisions', el('details', {}, el('summary', { textContent: `Show all ${own.decisions.length}` }),
+							list(own.decisions, (d) => el('li', {},
+								el('span', { className: 'when', textContent: d.date }), el('strong', { textContent: d.what }), el('span', { className: 'why', textContent: d.why })))))),
+					el('p', { className: 'kind', textContent: `Last updated ${own.updated}.` }),
+				);
+				show('own');
+				if (!navigator.connection?.saveData)
+					own.models.reduce((before, m) => before.then(() => Vault.warm(m.shared ? undefined : `models/${m.id}/`)), Promise.resolve()).catch(console.error);
+			}
+
+			// The owner can switch to exactly the page everyone else gets
+			async function openUp(manifest) {
+				const peeking = Boolean(manifest.own) && sessionStorage.getItem(PEEK) === '1';
+				$('lock').hidden = false;
+				$('peek').hidden = !manifest.own;
+				$('peeking').hidden = !peeking;
+				if (manifest.own) {
+					$('peek').textContent = peeking ? manifest.own.preview.close : manifest.own.preview.open;
+					$('peeking').textContent = manifest.own.preview.note;
+					$('peek').onclick = async () => {
+						sessionStorage.setItem(PEEK, peeking ? '0' : '1');
+						await openUp(manifest);
+						scrollTo(0, 0);
+					};
+				}
+				return manifest.own && !peeking ? openOwn(manifest) : openShared(manifest);
 			}
 
 			$('form').addEventListener('submit', async (event) => {
@@ -100,10 +194,11 @@ const home = `${base}/crabapple-barn/`;
 				$('open').textContent = 'Opening…';
 				try {
 					const manifest = await Vault.unlock($('password').value);
-					if (location.hash === '#model') return location.replace(`${home}model/`);
+					const model = location.hash.match(/^#model(?:=(.+))?$/);
+					if (model) return location.replace(`${home}model/${model[1] ? `?m=${model[1]}` : ''}`);
 					await openUp(manifest);
 					$('password').value = '';
-					$('title').focus();
+					$(manifest.own ? 'own-title' : 'title').focus();
 				} catch (error) {
 					const wrong = error instanceof Vault.WrongPassword;
 					if (!wrong) console.error(error);
@@ -126,6 +221,7 @@ const home = `${base}/crabapple-barn/`;
 
 			$('lock').addEventListener('click', () => {
 				Vault.lock();
+				sessionStorage.removeItem(PEEK);
 				location.reload();
 			});
 
@@ -145,7 +241,9 @@ const home = `${base}/crabapple-barn/`;
 			nav { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 48px; font-size: 16px; }
 			nav a { color: rgb(var(--text-muted)); text-decoration: none; }
 			nav a:hover { color: var(--accent-ink); }
-			#lock, #show { font: inherit; font-size: 16px; color: var(--accent-ink); background: none; border: 0; padding: 0 4px; min-height: 44px; cursor: pointer; }
+			#lock, #peek, #show { font: inherit; font-size: 16px; color: var(--accent-ink); background: none; border: 0; padding: 0 4px; min-height: 44px; cursor: pointer; }
+			nav span { display: flex; gap: 20px; }
+			#peeking { margin: -32px 0 32px; padding: 10px 16px; font-size: 17px; background: var(--kraft-soft); border-radius: 6px; }
 			h1:focus { outline: none; }
 			.lead { max-width: 34em; margin: 0 0 32px; color: rgb(var(--text-muted)); }
 			#form { max-width: 400px; }
@@ -172,13 +270,45 @@ const home = `${base}/crabapple-barn/`;
 			#docs .kind { font-size: 15px; }
 			.actions { display: flex; flex-shrink: 0; gap: 20px; }
 			.actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; }
-			a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+			#own h2 { font-size: 24px; margin: 0 0 12px; }
+			#own h3 { font-size: 20px; margin: 0 0 2px; }
+			#own ul { list-style: none; margin: 0; padding: 0; }
+			#own section { margin-top: 48px; }
+			#own .lead { max-width: 38em; margin-bottom: 0; }
+			#own .waiting, #own .models { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+			#own .waiting { gap: 24px 40px; margin-top: 32px; padding: 22px 24px 24px; background: var(--bg-soft); border: 1px solid var(--hairline); border-radius: 8px; }
+			#own .waiting section { margin: 0; }
+			#own .waiting section:last-child { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--hairline); }
+			#own .waiting h2 { font-size: 20px; margin-bottom: 8px; }
+			#own .waiting li { font-size: 17px; line-height: 1.5; padding: 6px 0; }
+			#own .model { display: flex; flex-direction: column; }
+			#own .model-words { flex: 1; grid-template-rows: auto auto 1fr auto; }
+			#own .about { color: rgb(var(--text-muted)); font-size: 17px; line-height: 1.5; }
+			#own .tag { display: inline-block; margin-right: 6px; padding: 1px 9px; font-size: 14px; font-weight: 700; line-height: 1.6; color: rgb(var(--text)); background: rgba(var(--text), 0.1); border-radius: 4px; }
+			#own .tag.shared { color: var(--cat-building-ink); background: var(--cat-building-soft); }
+			#own .files > ul > li { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+			#own .files > ul > li > div:first-child { flex: 1; min-width: 0; }
+			#own .files p { margin: 0; font-size: 17px; line-height: 1.5; color: rgb(var(--text-muted)); }
+			#own .files p.kind { margin-top: 8px; font-size: 15px; }
+			#own .actions { flex-wrap: wrap; }
+			#own .actions a[aria-disabled] { opacity: 0.45; cursor: progress; }
+			#own summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; color: var(--accent-ink); cursor: pointer; }
+			#own .files details li { display: flex; align-items: center; justify-content: space-between; gap: 4px 20px; font-size: 17px; border-top: 1px solid var(--hairline-soft); }
+			#own .log li { padding: 10px 0; font-size: 17px; line-height: 1.5; border-top: 1px solid var(--hairline); }
+			#own .when { display: block; font-size: 15px; color: rgb(var(--text-muted)); }
+			#own .why { display: block; color: rgb(var(--text-muted)); }
+			#own > div > .kind { margin-top: 32px; font-size: 15px; color: rgb(var(--text-muted)); }
+			a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 			[hidden] { display: none !important; }
 			@media (max-width: 640px) {
 				main { padding: 12px 20px 56px; }
 				nav { margin-bottom: 28px; }
 				h1 { font-size: 42px; }
 				#docs li { display: block; }
+				#peeking { margin-top: -12px; }
+				#own .waiting, #own .models { grid-template-columns: 1fr; }
+				#own .files > ul > li { display: block; }
+				#own .files > ul > li > .actions { margin-top: 6px; }
 				.actions { margin-top: 6px; }
 			}
 		</style>
