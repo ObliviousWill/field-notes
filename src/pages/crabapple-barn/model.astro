@@ -24,9 +24,10 @@ const home = `${base}/crabapple-barn/`;
 		    Must stay a classic script: a module here would stop older Safari reading the model's import map. */}
 		<script is:inline define:vars={{ home }}>
 			(async () => {
+				const id = new URLSearchParams(location.search).get('m');
 				try {
-					if (!(await Vault.resume())) return location.replace(`${home}#model`);
-					const { bytes } = await Vault.read('model/index.html');
+					if (!(await Vault.resume())) return location.replace(`${home}#model${id ? `=${encodeURIComponent(id)}` : ''}`);
+					const { bytes } = await Vault.read(id ? `models/${id}/index.html` : 'model/index.html');
 					const html = new TextDecoder().decode(bytes);
 					document.open();
 					document.write(html);

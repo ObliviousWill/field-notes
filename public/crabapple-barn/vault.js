@@ -1,6 +1,8 @@
 /* Opens the encrypted files in this folder. Everything here is safe to publish:
    the password is never stored, and without it the files in data/ are noise.
-   Files are AES-256-GCM. The key is wrapped with PBKDF2-SHA-256 of the password. */
+   Files are AES-256-GCM. The key is wrapped with PBKDF2-SHA-256 of the password.
+   There can be a second layer with a password and key of its own. Its holder can open
+   everything; the first password opens the first layer only. */
 (function () {
 	'use strict';
 	const dir = new URL('.', document.currentScript.src).href;
@@ -8,6 +10,7 @@
 	const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 	const text = new TextEncoder();
 	let key = null;
+	let ownKey = null;
 	let manifest = null;
 
 	class WrongPassword extends Error {}
@@ -37,6 +40,18 @@
 		return JSON.parse(new TextDecoder().decode(await open(k, head.manifest, bytes)));
 	}
 
+	// The second layer carries the first one's key, and points to files the two have in common
+	async function readOwn(k, head) {
+		const own = await readManifest(k, head.own);
+		const first = await importKey(b64(own.first));
+		const shared = await readManifest(first, head);
+		const files = { ...shared.files };
+		for (const [path, f] of Object.entries(own.files)) files[path] = f.ref ? shared.files[f.ref] : { ...f, own: true };
+		key = first;
+		ownKey = k;
+		return { site: shared.site, own: own.site, files };
+	}
+
 	const header = async () => (await get('vault.json', { cache: 'no-cache' })).json();
 
 	async function unlock(password) {
@@ -49,17 +64,28 @@
 			false,
 			['decrypt'],
 		);
+		const unwrap = async (name, sealed) => new Uint8Array(await open(wrapper, name, b64(sealed)));
+		let own = false;
 		let raw;
 		try {
-			raw = new Uint8Array(await open(wrapper, 'key', b64(head.key)));
+			raw = await unwrap('key', head.key);
 		} catch {
-			throw new WrongPassword();
+			try {
+				raw = await unwrap('own-key', head.own.key);
+				own = true;
+			} catch {
+				throw new WrongPassword();
+			}
 		}
-		key = await importKey(raw);
-		manifest = await readManifest(key, head);
+		const k = await importKey(raw);
+		if (own) manifest = await readOwn(k, head);
+		else {
+			key = k;
+			manifest = await readManifest(k, head);
+		}
 		try {
 			// This tab only: closing it locks the area again
-			sessionStorage.setItem(STORE, btoa(String.fromCharCode(...raw)));
+			sessionStorage.setItem(STORE, (own ? 'own:' : '') + btoa(String.fromCharCode(...raw)));
 		} catch {}
 		return manifest;
 	}
@@ -75,9 +101,12 @@
 		if (!saved) return null;
 		const head = await header();
 		try {
-			key = await importKey(b64(saved));
-			manifest = await readManifest(key, head);
-			return manifest;
+			const own = saved.startsWith('own:');
+			const k = await importKey(b64(saved.replace('own:', '')));
+			if (own && !head.own) return lock(), null;
+			if (own) return (manifest = await readOwn(k, head));
+			key = k;
+			return (manifest = await readManifest(k, head));
 		} catch (error) {
 			if (error.name === 'OperationError') {
 				lock();
@@ -88,7 +117,7 @@
 	}
 
 	function lock() {
-		key = manifest = null;
+		key = ownKey = manifest = null;
 		try {
 			sessionStorage.removeItem(STORE);
 		} catch {}
@@ -128,19 +157,19 @@
 		if (!entry) throw new Error(`No such file: ${path}`);
 		const sealed = new Uint8Array(await bin(entry.id));
 		coming.delete(entry.id);
-		let bytes = await open(key, entry.id, sealed);
+		let bytes = await open(entry.own ? ownKey : key, entry.id, sealed);
 		if (entry === manifest.files[`${path}@gz`])
 			bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 		return { bytes, type: entry.type };
 	}
 
-	// Fetch the model's files ahead of time, its page first
-	async function warm() {
+	// Fetch a model's files ahead of time, its page first
+	async function warm(dir3d = 'model/') {
 		if (!manifest) await resume();
 		if (!manifest) return;
 		const late = (path) => (path.endsWith('.html') ? 0 : 1);
 		const queue = Object.keys(manifest.files)
-			.filter((path) => path.startsWith('model/') && !path.includes('@'))
+			.filter((path) => path.startsWith(dir3d) && !path.includes('@'))
 			.sort((a, b) => late(a) - late(b))
 			.map((path) => pick(path).id);
 		await Promise.all(Array.from({ length: 10 }, async () => {
