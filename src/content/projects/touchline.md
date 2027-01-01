@@ -1,6 +1,6 @@
 ---
 title: 'Touchline'
-summary: "A football management game that fits in a coffee break. Pick one of thirty-six parody clubs, choose a team, and keep the owner, fans and dressing room on your side. Matches take about 30 seconds. Nothing to install and no account."
+summary: "A football management game that fits in a coffee break. Pick one of thirty-six parody clubs, choose a team, and keep the owner, fans and dressing room on your side. Matches take seconds, or play them out in full. Nothing to install and no account."
 status: 'building'
 area: 'personal'
 startDate: 'Dec 30 2026'
@@ -11,7 +11,7 @@ facts:
   - label: 'What it is'
     value: 'A small football management game'
   - label: 'One match'
-    value: 'About 30 seconds, and 90 for the big ones'
+    value: 'About 10, 30 or 90 seconds. You choose'
   - label: 'Works on'
     value: 'Phone or computer, in the browser'
   - label: 'Data'
@@ -24,7 +24,7 @@ I love football management games, but a proper one wants your whole evening. The
 
 Touchline sits in between. Every match you play is acted out by 22 players making their own decisions. Your team, your tactics and what you shout from the touchline change what they do.
 
-The quiet spells rush by, with the two clubs' colours pushing each other up and down the pitch to show who is on top. When something is about to happen, the colours pull back and you watch it. Derbies, finals and deciders are played in full, and you can have every match that way if you like.
+The quiet spells rush by, with the two clubs' colours pushing each other up and down the pitch to show who is on top. When there's a penalty or a big moment to see, the colours pull back and you watch it. By default a match takes a few seconds and stops only when it needs a decision from you, with more to watch in derbies, finals and deciders. If you'd rather see every chance, or the whole story, there's a setting for it.
 
 ## How it works
 
