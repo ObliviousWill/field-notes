@@ -1,6 +1,11 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = `${base}/crabapple-barn/`;
+// Named by its contents, so a browser never runs an old copy against new files
+const vault = `${home}vault.js?v=${createHash('sha256').update(readFileSync('public/crabapple-barn/vault.js')).digest('hex').slice(0, 10)}`;
 ---
 
 <!doctype html>
@@ -16,19 +21,19 @@ const home = `${base}/crabapple-barn/`;
 				background: #eee9df; color: #2c3b4d; font: 17px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
 			a { color: #8a4509; }
 		</style>
-		<script is:inline src={`${home}vault.js`}></script>
+		<script is:inline src={vault}></script>
 	</head>
 	<body>
 		<p id="note" role="status">Opening the model…</p>
 		{/* Swaps this page for the decrypted model, so it runs full screen just as it was built.
 		    Must stay a classic script: a module here would stop older Safari reading the model's import map. */}
-		<script is:inline define:vars={{ home }}>
+		<script is:inline define:vars={{ home, vault }}>
 			(async () => {
 				const id = new URLSearchParams(location.search).get('m');
 				try {
 					if (!(await Vault.resume())) return location.replace(`${home}#model${id ? `=${encodeURIComponent(id)}` : ''}`);
 					const { bytes } = await Vault.read(id ? `models/${id}/index.html` : 'model/index.html');
-					const html = new TextDecoder().decode(bytes);
+					const html = new TextDecoder().decode(bytes).replace('src="../vault.js"', `src="${vault}"`);
 					document.open();
 					document.write(html);
 					document.close();

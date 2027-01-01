@@ -2,9 +2,13 @@
 // A private area. This page holds no barn content: the words and files are in the encrypted
 // vault in public/crabapple-barn/, written by scripts/crabapple-barn/lock.mjs.
 import BaseHead from '../../components/BaseHead.astro';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = `${base}/crabapple-barn/`;
+// Named by its contents, so a browser never runs an old copy against new files
+const vault = `${home}vault.js?v=${createHash('sha256').update(readFileSync('public/crabapple-barn/vault.js')).digest('hex').slice(0, 10)}`;
 ---
 
 <!doctype html>
@@ -12,7 +16,7 @@ const home = `${base}/crabapple-barn/`;
 	<head>
 		<BaseHead title="Crabapple Barn · Field Notes" description="A private area. You need a password to open it." noindex />
 		<meta name="referrer" content="no-referrer" />
-		<script is:inline src={`${home}vault.js`}></script>
+		<script is:inline src={vault}></script>
 	</head>
 	<body>
 		<main>
